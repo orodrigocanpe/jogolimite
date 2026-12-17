@@ -1,0 +1,1156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<title>LIMITE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0d10; --s1:#12161b; --s2:#1a2027; --s3:#232b35; --line:#2a323c;
+    --text:#e9eef3; --mut:#8a97a6; --soft:#c4ccd6;
+    --lime:#c8ff2e; --lime-h:#d9ff6b; --red:#ff4d5e; --ice:#4de1ff; --gold:#ffd23f;
+    --disp:"Space Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:"Space Mono",ui-monospace,Consolas,"Andale Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--disp);font-size:16px;line-height:1.45;
+    -webkit-tap-highlight-color:transparent;
+    background-image:
+      radial-gradient(900px 480px at 50% -140px,#c8ff2e18,transparent 70%),
+      radial-gradient(700px 400px at 50% 120%,#4de1ff0c,transparent 70%),
+      linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px);
+    background-size:auto,auto,44px 44px,44px 44px;background-attachment:fixed;
+  }
+  small{color:var(--mut)}
+  b{color:#fff}
+  button{font-family:inherit}
+
+  /* ---------- layout centralizado ---------- */
+  #app{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 48px}
+  .wrap{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:stretch;gap:14px;text-align:center}
+  .wrap.room{max-width:600px}
+
+  /* ---------- marca ---------- */
+  .brand{display:inline-flex;flex-direction:column;gap:5px;line-height:1;align-items:flex-start}
+  .brand span{font-weight:700;letter-spacing:-.05em;font-size:1.45rem;color:#fff}
+  .brand-bar{display:block;height:5px;width:100%;border-radius:3px;
+    background:linear-gradient(90deg,var(--lime) 76%,transparent 76%),repeating-linear-gradient(135deg,var(--red) 0 4px,var(--bg) 4px 8px)}
+  .brand.big{align-items:center;gap:10px;align-self:center}
+  .brand.big span{font-size:clamp(3.4rem,16vw,5.4rem);letter-spacing:-.06em}
+  .brand.big .brand-bar{height:8px;border-radius:4px}
+
+  /* ---------- tela inicial ---------- */
+  .tag{color:var(--soft);margin:2px 0 0;font-size:1.1rem}
+  .tag b{color:var(--lime)}
+  .demo{position:relative;height:34px;margin:2px auto 0;width:100%;max-width:300px}
+  .demo::before{content:"";position:absolute;left:0;right:0;top:16px;height:2px;background:var(--line);border-radius:2px}
+  .d-line{position:absolute;left:62%;top:2px;bottom:2px;width:3px;margin-left:-1px;background:var(--lime);box-shadow:0 0 12px #c8ff2e99;border-radius:2px}
+  .d-dot{position:absolute;top:8px;left:4%;width:18px;height:18px;border-radius:6px;background:var(--lime);animation:demo 4.2s ease-in-out infinite}
+  @keyframes demo{
+    0%{left:4%;background:var(--lime)} 45%{left:55%;background:var(--lime)} 58%{left:55%;background:var(--lime)}
+    75%{left:76%;background:var(--red)} 90%{left:76%;background:var(--red)} 100%{left:4%;background:var(--lime)}
+  }
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .step{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .step i{font-style:normal;width:28px;height:28px;border-radius:9px;background:var(--lime);color:var(--bg);font:700 .9rem var(--mono);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+  .step:nth-child(3) i{background:var(--red);color:#fff}
+  .step b{font-size:.95rem}
+  .step small{font-size:.78rem;line-height:1.3}
+  .panel{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 20px 50px #0008}
+  label{display:block;font:700 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 10px}
+  input{width:100%;background:var(--s2);border:2px solid var(--line);border-radius:14px;padding:14px;color:var(--text);font-size:1.1rem;outline:none;font-family:inherit;text-align:center;transition:border-color .15s,box-shadow .15s}
+  input::placeholder{color:#5d6876}
+  input:focus{border-color:var(--lime);box-shadow:0 0 0 4px #c8ff2e1f}
+  .actions{display:grid;gap:10px;margin-top:16px}
+  .btn{font-weight:700;font-size:1.02rem;border-radius:14px;padding:15px 18px;border:2px solid transparent;cursor:pointer;width:100%;transition:transform .08s,background .15s,border-color .15s,box-shadow .15s,color .15s}
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn.primary{background:var(--lime);color:#0b0d10}
+  .btn.primary:hover{background:var(--lime-h);box-shadow:0 0 28px #c8ff2e55}
+  .btn.ghost{background:transparent;border-color:var(--line);color:var(--text)}
+  .btn.ghost:hover{border-color:var(--lime);color:var(--lime)}
+  .btn.big{font-size:1.12rem;padding:17px}
+  .btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+  .back{background:none;border:0;color:var(--mut);font:600 .9rem var(--disp);cursor:pointer;padding:6px;margin-top:10px}
+  .back:hover{color:var(--text)}
+  .foot{color:var(--mut);font:700 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;margin:4px 0 0}
+  .foot b{color:var(--lime)}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+  /* ---------- código em 4 caixas ---------- */
+  .otp{position:relative;display:flex;gap:10px;justify-content:center;margin:0 0 10px}
+  .cell{position:relative;width:64px;height:80px;border-radius:14px;background:var(--s2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
+    font:700 2.4rem var(--mono);color:var(--lime);transition:border-color .15s,box-shadow .15s}
+  .cell.filled{border-color:#c8ff2e77;animation:pop .18s}
+  .cell.active{border-color:var(--lime);box-shadow:0 0 0 4px #c8ff2e22}
+  .cell.active::after{content:"";width:2px;height:34px;background:var(--lime);animation:caret 1s steps(1) infinite}
+  @keyframes caret{50%{opacity:0}}
+  .otp-in{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;padding:0;border:0;background:none;cursor:text;caret-color:transparent}
+  .otp-msg{min-height:22px;color:var(--mut);font-size:.9rem;margin-bottom:14px}
+  .otp-msg.error{color:var(--red);font-weight:600}
+  .otp-msg.joining{color:var(--lime);font-weight:600}
+  .g-joining .cell{border-color:var(--lime);animation:scan 1s ease-in-out infinite}
+  .g-joining .cell:nth-child(2){animation-delay:.12s} .g-joining .cell:nth-child(3){animation-delay:.24s} .g-joining .cell:nth-child(4){animation-delay:.36s}
+  @keyframes scan{50%{transform:translateY(-6px);box-shadow:0 8px 24px #c8ff2e44}}
+  .g-error{animation:shake .4s}
+  .g-error .cell{border-color:var(--red);color:var(--red)}
+
+  /* ---------- sala: topo ---------- */
+  .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:0 2px 2px}
+  .bar .brand{justify-self:start}
+  .bar .roomchip{justify-self:end}
+  .phase{font:700 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);border:1px solid var(--line);background:var(--s1);padding:6px 12px;border-radius:99px;white-space:nowrap}
+  .roomchip{display:flex;align-items:baseline;gap:8px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:7px 12px;color:var(--text);cursor:pointer;transition:border-color .15s}
+  .roomchip:hover{border-color:var(--lime)}
+  .roomchip small{font:700 .58rem var(--mono);letter-spacing:.12em}
+  .roomchip b{font:700 1.1rem var(--mono);letter-spacing:.18em;color:var(--lime)}
+
+  .roster{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .pl{display:flex;align-items:center;gap:8px;background:var(--s1);border:1px solid var(--line);border-radius:12px;padding:5px 11px 5px 5px;transition:border-color .2s,opacity .2s,background .2s}
+  .pl.guessed{border-color:var(--lime);background:#c8ff2e0a}
+  .pl.off{opacity:.4}
+  .pl.new{animation:pop .5s}
+  .tile{width:30px;height:30px;border-radius:9px;background:var(--c);color:#0b0d10;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:.92rem;flex:none;user-select:none}
+  .pn{font-weight:500;font-size:.9rem;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tagm{font:700 .55rem var(--mono);letter-spacing:.1em;color:var(--bg);background:var(--mut);border-radius:5px;padding:2px 5px}
+  .sc{font:700 .78rem var(--mono);color:var(--lime);background:#c8ff2e18;padding:2px 8px;border-radius:8px}
+  .ck{color:var(--lime);font-weight:700}
+  .th{color:var(--mut);font-size:.8rem}
+
+  .card{background:var(--s1);border:1px solid var(--line);border-radius:22px;padding:22px}
+  .k{font:700 .7rem var(--mono);letter-spacing:.14em;color:var(--mut);margin-bottom:12px;text-transform:uppercase}
+  .hint{color:var(--mut);font-size:.9rem;margin-top:12px}
+  .wait{color:var(--mut);display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 2px}
+  .dots{display:inline-flex;gap:4px}
+  .dots i{width:7px;height:7px;border-radius:50%;background:var(--lime);animation:blink 1.2s infinite both}
+  .dots i:nth-child(2){animation-delay:.2s} .dots i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+  /* ---------- lobby ---------- */
+  .bigcode{display:flex;gap:10px;justify-content:center;margin:0 0 16px}
+  .bigcode span{flex:1;max-width:84px;height:92px;display:flex;align-items:center;justify-content:center;border-radius:16px;background:var(--lime);color:var(--bg);font:700 3rem var(--mono);animation:drop2 .5s both;box-shadow:0 10px 30px #c8ff2e22}
+  .ex{background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .ex-q{font-weight:700;font-size:1.05rem;color:#fff}
+  .ex-a{color:var(--soft);font-size:.95rem}
+  .ex-a b{color:var(--lime);font-family:var(--mono)}
+  .ex-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;font-size:.92rem;text-align:left}
+  .ex-row em{font-style:normal;font:700 .75rem var(--mono);white-space:nowrap}
+  .ex-row.good{background:#c8ff2e12;border:1px solid #c8ff2e55}
+  .ex-row.good em{color:var(--lime)}
+  .ex-row.bad{background:#ff4d5e12;border:1px solid #ff4d5e55}
+  .ex-row.bad em{color:var(--red)}
+  .ex-win{font-weight:700;color:var(--lime);margin-top:2px}
+  .seg-row{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
+  .seg{flex:1;min-width:58px;background:var(--s2);border:2px solid var(--line);color:var(--soft);border-radius:12px;padding:11px 6px;font:700 1rem var(--mono);cursor:pointer;transition:border-color .15s,background .15s,color .15s}
+  .seg:hover{border-color:#c8ff2e77}
+  .seg.on{background:var(--lime);border-color:var(--lime);color:var(--bg)}
+
+  /* ---------- rodada ---------- */
+  .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;background:#c8ff2e14;border:1px solid #c8ff2e33;color:var(--lime);font:700 .7rem var(--mono);letter-spacing:.1em;text-transform:uppercase}
+  .qn{font:700 .75rem var(--mono);color:var(--mut);letter-spacing:.1em}
+  .clock{position:relative;width:84px;height:84px;margin:4px auto 6px}
+  .clock svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .clock circle{fill:none;stroke-width:4;stroke-linecap:round}
+  .clock .trk{stroke:var(--s3)}
+  .clock .prog{stroke:var(--lime);stroke-dasharray:125.66;transition:stroke-dashoffset .25s linear,stroke .3s}
+  .clock span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 1.7rem var(--mono);font-variant-numeric:tabular-nums}
+  .clock.low .prog{stroke:var(--red)}
+  .clock.low span{color:var(--red);animation:pulse .8s infinite}
+  .qtext{font-size:clamp(1.35rem,5vw,1.75rem);line-height:1.22;letter-spacing:-.02em;margin:6px 0 20px;font-weight:700;color:#fff;text-wrap:balance}
+  .guessbox{background:var(--s2);border:2px solid var(--line);border-radius:18px;padding:10px 16px 12px;margin-bottom:12px;transition:border-color .15s,box-shadow .15s}
+  .guessbox:focus-within{border-color:var(--lime);box-shadow:0 0 0 4px #c8ff2e1f}
+  .guessbox input{border:0;background:transparent;font:700 2.4rem var(--mono);padding:6px 0;box-shadow:none;color:var(--lime)}
+  .guessbox input:focus{box-shadow:none}
+  .guessbox .u{display:block;color:var(--mut);font-size:.9rem}
+  .rule{display:inline-flex;align-items:center;gap:8px;font-size:.85rem;color:var(--soft);margin-top:14px}
+  .rule i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--lime)}
+  .rule i.r{background:var(--red)}
+  .saved{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;border-radius:12px;background:#c8ff2e12;color:var(--soft);font-size:.9rem}
+  .saved b{color:var(--lime);font-family:var(--mono)}
+
+  /* ---------- revelação ---------- */
+  .qsmall{color:var(--soft);margin:10px 0 14px;font-size:1rem}
+  .ans{font:700 clamp(2.4rem,10vw,3.4rem) var(--mono);color:var(--lime);line-height:1.05;text-shadow:0 0 30px #c8ff2e44;word-break:break-word}
+  .ans span{display:block;font:500 1rem var(--disp);color:var(--mut);text-shadow:none;margin-top:6px}
+  .fact{color:var(--soft);font-size:.92rem;margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+  .fact::before{content:"💡 "}
+  .verdict{border-radius:18px;padding:16px;font-weight:700;font-size:1.12rem;border:2px solid var(--line);animation:pop .4s both}
+  .verdict small{display:block;font-weight:500;font-size:.9rem;margin-top:3px}
+  .verdict.win{background:var(--lime);border-color:var(--lime);color:var(--bg)}
+  .verdict.win small{color:#0b0d10b0}
+  .verdict.under{background:#c8ff2e10;border-color:#c8ff2e66;color:var(--lime)}
+  .verdict.over{background:#ff4d5e12;border-color:#ff4d5e77;color:#ff8792}
+  .verdict.none{color:var(--mut)}
+  .winline{font-weight:700;font-size:1.05rem;color:var(--text)}
+  .winline b{color:var(--lime)}
+  .notice{border:1px solid #ff4d5e66;background:#ff4d5e14;color:#ff9aa4;border-radius:14px;padding:10px 14px;font-weight:600;font-size:.92rem}
+
+  .gauge{position:relative;border-radius:16px;background:var(--s2);overflow:hidden;border:1px solid var(--line)}
+  .zone{position:absolute;top:0;bottom:0;width:50%}
+  .zone.safe{left:0;background:linear-gradient(90deg,transparent,#c8ff2e14)}
+  .zone.over{right:0;background:repeating-linear-gradient(135deg,#ff4d5e18 0 8px,transparent 8px 16px)}
+  .zone span{position:absolute;top:10px;font:700 .58rem var(--mono);letter-spacing:.12em;color:var(--lime)}
+  .zone.safe span{left:12px} .zone.over span{right:12px;color:#ff7885}
+  .limit{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--lime);box-shadow:0 0 16px #c8ff2eaa}
+  .limit b{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 .8rem var(--mono);color:var(--bg);background:var(--lime);padding:3px 8px;border-radius:7px}
+  .mk{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:74px;animation:drop .5s both}
+  .mk .tile{width:34px;height:34px;border-radius:10px}
+  .mk.under .tile{box-shadow:0 0 0 2px #c8ff2e55}
+  .mk.over .tile{box-shadow:0 0 0 2px var(--red)}
+  .mk.win .tile{box-shadow:0 0 0 3px var(--lime),0 0 22px #c8ff2eaa}
+  .mk em{font-style:normal;font-size:.68rem;color:var(--text);max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .list{display:flex;flex-direction:column;gap:4px;text-align:left}
+  .res{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid transparent;animation:pop .35s both}
+  .res.win{background:#c8ff2e0f;border-color:#c8ff2e66}
+  .res.me{outline:1px dashed #ffffff30;outline-offset:-1px}
+  .res .pos{font:700 .8rem var(--mono);color:var(--mut);width:18px;text-align:center}
+  .res .n{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .res .gg{display:block;font-weight:500;font-size:.8rem;color:var(--mut)}
+  .res .gg b{font-family:var(--mono);color:var(--soft)}
+  .cd{font:700 .72rem var(--mono);padding:3px 8px;border-radius:8px;white-space:nowrap}
+  .cd.under{color:var(--lime);background:#c8ff2e14}
+  .cd.over{color:var(--red);background:#ff4d5e14}
+  .cd.none{color:var(--mut);background:var(--s2)}
+  .plus{color:var(--lime);font:700 .8rem var(--mono)}
+
+  /* ---------- fim de jogo ---------- */
+  .champ{padding:26px 16px 22px}
+  .champ .k{margin-bottom:6px}
+  .champ h2{font-size:clamp(2rem,9vw,3rem);letter-spacing:-.04em;margin:0;color:var(--lime);text-shadow:0 0 36px #c8ff2e55;line-height:1.05;word-break:break-word}
+  .champ p{margin:8px 0 0;color:var(--mut)}
+  .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:22px 0 0}
+  .pod{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:rise .7s both}
+  .pod .tile{width:44px;height:44px;border-radius:13px;font-size:1.2rem}
+  .pod .nm{font-weight:600;font-size:.88rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pod .col{width:100%;border-radius:14px 14px 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:10px;font:700 1.5rem var(--mono);color:var(--bg)}
+  .pod .col small{font:700 .7rem var(--mono);color:#0b0d10aa}
+  .pod.p1 .col{height:130px;background:var(--lime);box-shadow:0 0 34px #c8ff2e44}
+  .pod.p2 .col{height:96px;background:#dfe6ee}
+  .pod.p3 .col{height:72px;background:#ffb27a}
+  .pod.p1{animation-delay:.25s} .pod.p3{animation-delay:.1s}
+  @keyframes rise{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+  .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}
+  .confetti i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+
+  /* ---------- entrada na sala ---------- */
+  #splash{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:#0b0d10ee;backdrop-filter:blur(6px);pointer-events:none}
+  #splash.show{display:flex;animation:splash 1.7s both}
+  @keyframes splash{0%{opacity:0}12%{opacity:1}78%{opacity:1}100%{opacity:0}}
+  .sp-in{text-align:center}
+  .sp-t{font:700 .85rem var(--mono);letter-spacing:.32em;color:var(--mut);margin-bottom:16px}
+  .sp-code{display:flex;gap:10px;justify-content:center}
+  .sp-code span{width:68px;height:88px;display:flex;align-items:center;justify-content:center;font:700 3rem var(--mono);color:var(--bg);background:var(--lime);border-radius:16px;animation:drop2 .5s both;box-shadow:0 0 44px #c8ff2e55}
+  .sp-line{height:6px;margin:24px auto 0;width:260px;border-radius:3px;
+    background:linear-gradient(90deg,var(--lime) 76%,transparent 76%),repeating-linear-gradient(135deg,var(--red) 0 4px,var(--bg) 4px 8px);animation:sweep .8s .3s both}
+  @keyframes sweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+  /* ---------- avisos ---------- */
+  .status{position:fixed;top:0;left:0;right:0;background:var(--red);color:#fff;text-align:center;padding:6px;font-size:.85rem;font-weight:700;display:none;z-index:60}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--s2);color:var(--text);padding:11px 16px;border-radius:12px;border:1px solid var(--line);border-left:4px solid var(--mut);box-shadow:0 10px 30px #000a;display:none;max-width:90%;text-align:center;z-index:60;font-weight:500}
+  .toast.ok{border-left-color:var(--lime)} .toast.err{border-left-color:var(--red)}
+
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes drop{from{opacity:0;transform:translate(-50%,-14px)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes drop2{from{opacity:0;transform:translateY(-30px) scale(.8)}to{opacity:1;transform:none}}
+  @keyframes pulse{50%{opacity:.5}}
+
+  @media (max-width:440px){
+    #app{padding:18px 12px 36px}
+    .cell{width:56px;height:72px;font-size:2rem}
+    .sp-code span{width:58px;height:78px;font-size:2.5rem}
+    .bar{grid-template-columns:1fr auto}
+    .phase{display:none}
+    .bigcode span{height:78px;font-size:2.4rem}
+    .card,.panel{padding:18px}
+    .step small{font-size:.72rem}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="status" id="status">Reconectando…</div>
+<div id="splash"></div>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Banco de perguntas: [categoria, pergunta, unidade, resposta, curiosidade]
+const RAW_QUESTIONS = [["Geografia","Qual a altura do Monte Everest?","metros",8849,"Medição oficial de 2020: 8.848,86 m."],["Geografia","Quantos países existem na América do Sul?","países",12,"A Guiana Francesa é território da França e não entra na conta."],["Geografia","Qual o comprimento do Rio Nilo?","km",6650,"Ele disputa com o Amazonas o título de rio mais longo do mundo."],["Geografia","Qual a profundidade do ponto mais fundo da Fossa das Marianas?","metros",10994,"O Abismo Challenger fica no Pacífico, perto de Guam."],["Geografia","Quantos estados têm os Estados Unidos?","estados",50,"Os últimos a entrar foram Alasca e Havaí, em 1959."],["Geografia","Qual a altura do Aconcágua, a montanha mais alta das Américas?","metros",6961,"Fica na Argentina, perto da fronteira com o Chile."],["Geografia","Qual a área da Rússia, o maior país do mundo?","km²",17098246,"É praticamente o dobro da área do Brasil."],["Geografia","Quantos países existem na África?","países",54,"É o continente com mais países."],["Geografia","Qual o comprimento total da Grande Muralha da China, segundo a medição oficial de 2012?","km",21196,"A conta soma trechos construídos por várias dinastias."],["Geografia","Qual a altura do Monte Kilimanjaro?","metros",5895,"É a montanha mais alta da África, na Tanzânia."],["Geografia","Quantos fusos horários a Rússia tem?","fusos",11,"De Kaliningrado até Kamchatka."],["Geografia","Qual a profundidade máxima do Lago Baikal, na Sibéria?","metros",1642,"É o lago mais profundo do mundo."],["Geografia","Quantos países fazem parte da União Europeia?","países",27,"O Reino Unido saiu em 2020."],["Geografia","Qual a altura total do Salto Ángel, na Venezuela, a maior cachoeira do mundo?","metros",979,"A queda livre principal tem cerca de 807 m."],["Geografia","Qual a área aproximada do Deserto do Saara?","km²",9200000,"É mais ou menos do tamanho dos Estados Unidos."],["Geografia","Com quantos países a China faz fronteira terrestre?","países",14,"Empata com a Rússia como recordista de vizinhos."],["Geografia","Qual o comprimento do Canal do Panamá?","km",82,"Foi inaugurado em 1914."],["Geografia","Qual o comprimento do Canal de Suez?","km",193,"Liga o Mar Mediterrâneo ao Mar Vermelho."],["Geografia","Qual a área da Groenlândia, a maior ilha do mundo?","km²",2166086,"Cerca de 80% dela é coberta de gelo."],["Geografia","Qual a temperatura mais baixa já medida por uma estação na Terra?","°C abaixo de zero",89.2,"Registrada na estação Vostok, na Antártida, em 1983."],["Geografia","Qual a temperatura mais alta oficialmente registrada na Terra?","°C",56.7,"Medida no Vale da Morte, nos EUA, em 1913."],["Geografia","Qual a altura do K2, a segunda montanha mais alta do mundo?","metros",8611,"Fica na fronteira entre Paquistão e China."],["Geografia","Quantas montanhas no mundo passam de 8.000 metros de altura?","montanhas",14,"Todas ficam no Himalaia e no Karakoram."],["Geografia","Qual a área da Austrália?","km²",7688287,"É o sexto maior país do mundo."],["Geografia","Quantos países existem na América Central?","países",7,"Do Panamá à Guatemala, passando por Belize."],["Geografia","Qual o comprimento do Rio Danúbio?","km",2850,"É o segundo rio mais longo da Europa."],["Geografia","Quantos países o Rio Danúbio atravessa ou margeia?","países",10,"É o rio que passa por mais países no mundo."],["Geografia","Qual o comprimento do Rio Yangtzé, o maior da Ásia?","km",6300,"É o terceiro rio mais longo do mundo."],["Geografia","Quantas províncias tem o Canadá?","províncias",10,"Além delas, há três territórios."],["Geografia","Qual a profundidade média dos oceanos?","metros",3682,"Estimativa da agência americana NOAA."],["Geografia","Que porcentagem da superfície da Terra é coberta por oceanos?","%",71,"Os oceanos guardam cerca de 97% da água do planeta."],["Geografia","A que altitude fica Machu Picchu, no Peru?","metros",2430,"A cidade inca foi construída no século 15."],["Geografia","Qual a altura do Monte Fuji, no Japão?","metros",3776,"A última erupção foi em 1707."],["Geografia","Quantas prefeituras (províncias) tem o Japão?","prefeituras",47,"Tóquio é uma delas."],["Geografia","Quantos cantões tem a Suíça?","cantões",26,"Cada cantão tem sua própria constituição."],["Geografia","Quantas línguas oficiais tem a Suíça?","línguas",4,"Alemão, francês, italiano e romanche."],["Geografia","Quantos estados tem o México, sem contar a Cidade do México?","estados",31,"A capital é uma entidade federativa à parte."],["Geografia","Quantos estados tem a Índia?","estados",28,"Além deles, há 8 territórios da união."],["Geografia","Quantos países têm o português como língua oficial?","países",9,"Contando Guiné Equatorial e Timor-Leste."],["Geografia","Qual a área do Vaticano, o menor país do mundo?","hectares",44,"É menor que o Central Park, de Nova York."],["Geografia","Qual a extensão do Chile de norte a sul, aproximadamente?","km",4300,"Em média, o país tem só 177 km de largura."],["Geografia","Qual a altitude do Mauna Kea, no Havaí, acima do nível do mar?","metros",4207,"Medido a partir da base, no fundo do mar, passa de 10.000 m."],["Geografia","Quantos lagos existem na Finlândia, aproximadamente?","lagos",188000,"Por isso ela é chamada de terra dos mil lagos."],["Geografia","Qual a área da Antártida?","km²",14000000,"É maior que a Europa inteira."],["Geografia","Qual a largura mínima do Estreito de Gibraltar?","km",14,"Separa a Europa da África."],["Geografia","Qual a área do Lago Titicaca?","km²",8372,"É o maior lago da América do Sul."],["Geografia","A que altitude fica o Lago Titicaca?","metros",3812,"É considerado o lago navegável mais alto do mundo."],["Geografia","Qual o comprimento do Rio Reno?","km",1233,"Nasce nos Alpes suíços e deságua no Mar do Norte."],["Geografia","Qual o comprimento do Rio Tâmisa, que corta Londres?","km",346,"É o rio mais longo totalmente dentro da Inglaterra."],["Geografia","Qual o comprimento do Rio Sena, que corta Paris?","km",777,"Deságua no Canal da Mancha."],["Geografia","Qual a altura do Monte Elbrus, o mais alto da Europa?","metros",5642,"Fica na Rússia, nas montanhas do Cáucaso."],["Geografia","Qual a altura do Denali, a montanha mais alta da América do Norte?","metros",6190,"Fica no Alasca."],["Geografia","Qual a altura do Maciço Vinson, o ponto mais alto da Antártida?","metros",4892,"Só foi escalado pela primeira vez em 1966."],["Geografia","Qual a área da Islândia?","km²",103000,"Cerca de 11% do país é coberto por geleiras."],["Geografia","Quantos países no mundo não têm saída para o mar?","países",44,"O maior deles é o Cazaquistão."],["Geografia","Qual a profundidade máxima do Grand Canyon?","metros",1800,"Ele foi escavado pelo Rio Colorado."],["Geografia","Qual o comprimento do Grand Canyon?","km",446,"A largura chega a 29 km em alguns pontos."],["Geografia","Qual a profundidade máxima do Lago Tanganica, na África?","metros",1470,"É o segundo lago mais profundo do mundo."],["Geografia","Qual a extensão aproximada da Cordilheira dos Andes?","km",7000,"É a cordilheira mais longa do mundo."],["Geografia","Qual a extensão aproximada do Himalaia?","km",2400,"Passa por cinco países."],["Geografia","Qual a altura das Cataratas do Niágara, na queda da Ferradura?","metros",51,"Ficam na fronteira entre EUA e Canadá."],["Geografia","Quantos estados tem a Alemanha?","estados",16,"Berlim, Hamburgo e Bremen são cidades-estado."],["Geografia","Quantas regiões tem a Itália?","regiões",20,"Cinco delas têm estatuto especial."],["Geografia","Quantas comunidades autônomas tem a Espanha?","comunidades",17,"Além de duas cidades autônomas na África: Ceuta e Melilla."],["Geografia","Quantos distritos tem Portugal continental?","distritos",18,"Açores e Madeira são regiões autônomas."],["Geografia","Quantos países existem na Oceania?","países",14,"Austrália, Nova Zelândia e 12 nações insulares."],["Geografia","Qual a altura do Monte Kosciuszko, o mais alto da Austrália continental?","metros",2228,"Dá para chegar ao topo por uma trilha simples."],["Geografia","Qual a altura do Monte Olimpo, na Grécia?","metros",2917,"Na mitologia, era a morada dos deuses."],["Geografia","Qual a área do Lago Vitória, o maior da África?","km²",68800,"É a principal fonte do Nilo Branco."],["Geografia","Quantas ilhas formam as Filipinas?","ilhas",7641,"Número de um levantamento oficial de 2016."],["Geografia","Qual a distância do Polo Norte até a Linha do Equador?","km",10002,"O metro nasceu como 1 décimo-milionésimo dessa distância."],["Geografia","Qual a salinidade da água do Mar Morto?","%",34,"É quase dez vezes mais salgada que o oceano."],["Geografia","Qual a altura da Table Mountain, a montanha-símbolo da Cidade do Cabo?","metros",1085,"Seu topo é plano como uma mesa."],["Geografia","Qual a área do Deserto de Gobi?","km²",1295000,"Fica entre a China e a Mongólia."],["Geografia","Quantos estados tem a Austrália?","estados",6,"Além de territórios como o da capital, Camberra."],["Geografia","Qual a área de Mônaco, o segundo menor país do mundo?","km²",2.08,"Parte da área foi conquistada ao mar."],["Geografia","Qual a profundidade do Lago Crater, o mais fundo dos EUA?","metros",594,"Formou-se na cratera de um vulcão."],["Geografia","Qual a área do Mar Cáspio, o maior lago do mundo?","km²",371000,"Apesar do nome, é um lago de água salgada."],["Geografia","Qual a área do Lago Superior, o maior lago de água doce em área?","km²",82100,"Fica entre os EUA e o Canadá."],["Geografia","Qual a altitude de Bogotá, na Colômbia?","metros",2640,"É uma das capitais mais altas do mundo."],["Geografia","Qual a altitude de Quito, capital do Equador?","metros",2850,"É a capital oficial mais alta do mundo."],["Geografia","Qual a área da Nova Zelândia?","km²",268021,"Tem duas ilhas principais: a do Norte e a do Sul."],["Geografia","Qual a área do Japão?","km²",377975,"O país é formado por mais de 14 mil ilhas."],["Geografia","Qual a área da França metropolitana?","km²",551695,"É o maior país da União Europeia."],["Geografia","Qual a área do Reino Unido?","km²",242495,"Inglaterra, Escócia, País de Gales e Irlanda do Norte."],["Geografia","Qual a área da Argentina?","km²",2780400,"É o oitavo maior país do mundo."],["Geografia","Qual a área dos Estados Unidos?","km²",9833517,"Contando Alasca e Havaí."],["Geografia","Qual a área do Canadá?","km²",9984670,"É o segundo maior país do mundo."],["Geografia","Qual a área da China?","km²",9596961,"O país inteiro usa um único fuso horário oficial."],["Geografia","Qual a área da Índia?","km²",3287263,"É o sétimo maior país do mundo."],["Geografia","Qual a área de Portugal, contando Açores e Madeira?","km²",92212,"Portugal continental tem cerca de 89 mil km²."],["Geografia","Qual a área do Uruguai?","km²",176215,"O menor país da América do Sul é o Suriname."],["Geografia","Quantas ilhas formam o arquipélago dos Açores?","ilhas",9,"Pertence a Portugal, no meio do Atlântico."],["Geografia","Quantas ilhas principais formam o Havaí?","ilhas",8,"A maior é chamada justamente de Big Island."],["Geografia","Com quantos países a Alemanha faz fronteira?","países",9,"É um dos países europeus com mais vizinhos."],["Geografia","Com quantos países a França continental faz fronteira?","países",8,"Contando Mônaco e Andorra."],["Geografia","Com quantos países a Argentina faz fronteira?","países",5,"Chile, Bolívia, Paraguai, Brasil e Uruguai."],["Geografia","Quantos quilômetros tinha a Rota 66 original, nos EUA?","km",3940,"Ligava Chicago a Los Angeles."],["Geografia","Quantos quilômetros tem a Ferrovia Transiberiana?","km",9289,"Liga Moscou a Vladivostok."],["Geografia","Qual a extensão da Grande Barreira de Corais, na Austrália?","km",2300,"É a maior estrutura do mundo feita por seres vivos."],["Geografia","Qual a profundidade do Grande Buraco Azul de Belize?","metros",124,"Ele tem cerca de 300 m de diâmetro."],["Geografia","Qual a altura do Monte Sinai, no Egito?","metros",2285,"Fica na Península do Sinai."],["Brasil","Quantos estados tem o Brasil?","estados",26,"Mais o Distrito Federal."],["Brasil","Com quantos países o Brasil faz fronteira?","países",10,"Na América do Sul, só Chile e Equador ficam de fora."],["Brasil","Qual a área do Brasil?","km²",8510417,"Dado do IBGE de 2022. É o 5º maior país do mundo."],["Brasil","Quantos habitantes o Brasil tinha no Censo 2022?","milhões",203.08,"Foram exatamente 203.080.756 pessoas."],["Brasil","Quantas estrelas tem a bandeira do Brasil?","estrelas",27,"Uma para cada estado e uma para o Distrito Federal."],["Brasil","Qual a altura do Cristo Redentor, incluindo o pedestal?","metros",38,"São 30 m de estátua e 8 m de pedestal."],["Brasil","Em que ano o Cristo Redentor foi inaugurado?","ano",1931,"Em 12 de outubro de 1931."],["Brasil","Em que ano Brasília foi inaugurada?","ano",1960,"Em 21 de abril de 1960."],["Brasil","Em que ano foi proclamada a Independência do Brasil?","ano",1822,"Em 7 de setembro."],["Brasil","Em que ano foi proclamada a República no Brasil?","ano",1889,"Em 15 de novembro."],["Brasil","Em que ano foi assinada a Lei Áurea?","ano",1888,"Ela aboliu a escravidão no Brasil."],["Brasil","Em que ano a esquadra de Cabral chegou ao Brasil?","ano",1500,"Em 22 de abril de 1500."],["Brasil","Qual a altura do Pico da Neblina, o ponto mais alto do Brasil?","metros",2995,"Medição do IBGE de 2016: 2.995,30 m."],["Brasil","Quantos km de litoral tem o Brasil, em linha reta?","km",7367,"Contando todas as reentrâncias, passa de 9 mil km."],["Brasil","Quantos municípios tem o Brasil, segundo o IBGE?","municípios",5570,"A conta inclui Brasília e Fernando de Noronha."],["Brasil","Quantos municípios tem Minas Gerais, o estado com mais cidades?","municípios",853,"São Paulo vem logo atrás, com 645."],["Brasil","Qual a área do estado do Amazonas, o maior do Brasil?","km²",1559000,"Sozinho, é maior que muitos países da Europa juntos."],["Brasil","Qual a área de Sergipe, o menor estado do Brasil?","km²",21938,"É menor que muitos municípios do Norte."],["Brasil","Quantas Copas do Mundo masculinas o Brasil venceu até 2022?","títulos",5,"1958, 1962, 1970, 1994 e 2002."],["Brasil","Em que ano o Brasil ganhou sua primeira Copa do Mundo?","ano",1958,"Na Suécia, com Pelé aos 17 anos."],["Brasil","Quantos gols Pelé marcou em Copas do Mundo?","gols",12,"Em quatro Copas disputadas."],["Brasil","No 7 a 1 de 2014, quantos gols a Alemanha fez no primeiro tempo?","gols",5,"Foram quatro gols em apenas seis minutos."],["Brasil","Em que ano o Maracanã foi inaugurado?","ano",1950,"Foi construído para a Copa do Mundo daquele ano."],["Brasil","Quantas Copas do Mundo masculinas já foram disputadas no Brasil?","Copas",2,"Em 1950 e 2014."],["Brasil","Quantas medalhas de ouro o Brasil ganhou nos Jogos do Rio 2016?","ouros",7,"Foi a melhor campanha do país até então."],["Brasil","Quantas medalhas no total o Brasil ganhou em Tóquio 2020?","medalhas",21,"7 ouros, 6 pratas e 8 bronzes."],["Brasil","Quantas medalhas no total o Brasil ganhou em Paris 2024?","medalhas",20,"3 ouros, 7 pratas e 10 bronzes."],["Brasil","Quantos títulos mundiais de Fórmula 1 Ayrton Senna conquistou?","títulos",3,"1988, 1990 e 1991."],["Brasil","Quantas corridas de Fórmula 1 Ayrton Senna venceu?","vitórias",41,"Em 161 GPs disputados."],["Brasil","Quantas pole positions Ayrton Senna fez na Fórmula 1?","poles",65,"Foi o recorde por mais de uma década."],["Brasil","Quantos títulos mundiais de F1 o Brasil tem, somando todos os pilotos?","títulos",8,"Fittipaldi 2, Piquet 3 e Senna 3."],["Brasil","Quantas quedas d'água formam as Cataratas do Iguaçu, aproximadamente?","quedas",275,"A maior delas é a Garganta do Diabo."],["Brasil","Qual a altura do Pão de Açúcar, no Rio?","metros",396,"O bondinho foi inaugurado em 1912."],["Brasil","Qual a altura do Morro do Corcovado, onde fica o Cristo?","metros",710,"Fica dentro do Parque Nacional da Tijuca."],["Brasil","Qual a extensão da Ponte Rio-Niterói?","km",13.29,"Foi inaugurada em 1974."],["Brasil","Qual a área do Pantanal brasileiro, aproximadamente?","km²",150000,"É a maior planície alagável do mundo."],["Brasil","Quantos biomas tem o Brasil?","biomas",6,"Amazônia, Cerrado, Mata Atlântica, Caatinga, Pampa e Pantanal."],["Brasil","Que porcentagem da Floresta Amazônica fica no Brasil, aproximadamente?","%",60,"O resto se divide entre outros oito países e a Guiana Francesa."],["Brasil","Quantas unidades geradoras (turbinas) tem a usina de Itaipu?","turbinas",20,"Metade pertence ao Brasil e metade ao Paraguai."],["Brasil","Em que ano a usina de Itaipu começou a gerar energia?","ano",1984,"As obras começaram em 1975."],["Brasil","Quantos anos durou a ditadura militar no Brasil?","anos",21,"De 1964 a 1985."],["Brasil","Em que ano foi promulgada a atual Constituição do Brasil?","ano",1988,"Foi apelidada de Constituição Cidadã."],["Brasil","Em que ano o Real se tornou a moeda do Brasil?","ano",1994,"Em 1º de julho de 1994."],["Brasil","Quantas moedas diferentes o Brasil teve de 1942 até hoje, contando o Real?","moedas",8,"Cruzeiro, Cruzeiro Novo, Cruzado, Cruzeiro Real e outras."],["Brasil","Em que ano D. Pedro II assumiu o trono, com o Golpe da Maioridade?","ano",1840,"Ele tinha só 14 anos."],["Brasil","Em que ano a família real portuguesa chegou ao Brasil?","ano",1808,"Fugindo das tropas de Napoleão."],["Brasil","Em que ano a capital do Brasil passou de Salvador para o Rio de Janeiro?","ano",1763,"O Rio foi capital até 1960."],["Brasil","Em que ano foi fundada a cidade de São Paulo?","ano",1554,"Em 25 de janeiro, por padres jesuítas."],["Brasil","Em que ano foi fundado o Rio de Janeiro?","ano",1565,"Em 1º de março, por Estácio de Sá."],["Brasil","Em que ano foi fundada Salvador, a primeira capital do Brasil?","ano",1549,"Fundada por Tomé de Sousa."],["Brasil","Quantos habitantes a cidade de São Paulo tinha no Censo 2022?","milhões",11.45,"É a cidade mais populosa das Américas."],["Brasil","Quantos habitantes a cidade do Rio de Janeiro tinha no Censo 2022?","milhões",6.21,"É a segunda cidade mais populosa do Brasil."],["Brasil","A que altitude fica Brasília?","metros",1172,"Fica no Planalto Central."],["Brasil","Quantos estados tem a Região Nordeste?","estados",9,"É a região com mais estados."],["Brasil","Quantos estados tem a Região Norte?","estados",7,"É a maior região em área."],["Brasil","Quantos deputados federais tem a Câmara dos Deputados?","deputados",513,"O número por estado depende da população."],["Brasil","Quantos senadores tem o Senado Federal?","senadores",81,"Três por estado e três pelo Distrito Federal."],["Brasil","Quantos ministros compõem o Supremo Tribunal Federal?","ministros",11,"São indicados pelo presidente e aprovados pelo Senado."],["Brasil","A partir de que idade o voto é obrigatório no Brasil?","anos",18,"Entre 16 e 17 anos, votar é opcional."],["Brasil","Qual a idade mínima para ser candidato a presidente do Brasil?","anos",35,"Para vereador, a idade mínima é 18."],["Brasil","Quantas ilhas formam o arquipélago de Fernando de Noronha?","ilhas",21,"Só a ilha principal é habitada."],["Brasil","A quantos km de Natal fica Fernando de Noronha, aproximadamente?","km",360,"De Recife, são cerca de 545 km."],["Brasil","Em que ano aconteceu o primeiro desfile de escolas de samba no Rio?","ano",1932,"Organizado por um jornal, na Praça Onze."],["Brasil","Em que ano o Sambódromo do Rio foi inaugurado?","ano",1984,"Projeto de Oscar Niemeyer."],["Brasil","Em que ano Santos Dumont voou com o 14-Bis em Paris?","ano",1906,"O primeiro voo foi em 23 de outubro de 1906."],["Brasil","Por quantos metros voou o 14-Bis no voo de 12 de novembro de 1906?","metros",220,"O voo durou 21,5 segundos."],["Brasil","Em que ano foi criada a Petrobras?","ano",1953,"No governo de Getúlio Vargas."],["Brasil","Em que ano a TV chegou ao Brasil, com a TV Tupi?","ano",1950,"Foi a primeira emissora da América do Sul."],["Brasil","Em que ano estreou o Jornal Nacional?","ano",1969,"Foi o primeiro telejornal transmitido em rede no país."],["Brasil","Em que ano estreou a primeira novela diária da TV brasileira?","ano",1963,"Chamava-se '2-5499 Ocupado'."],["Brasil","Em que ano nasceu Machado de Assis?","ano",1839,"Ele fundou a Academia Brasileira de Letras."],["Brasil","Em que ano foi publicado 'Dom Casmurro'?","ano",1899,"Até hoje se discute se Capitu traiu Bentinho."],["Brasil","Em que ano foi publicado 'Grande Sertão: Veredas', de Guimarães Rosa?","ano",1956,""],["Brasil","Em que ano aconteceu a Semana de Arte Moderna, em São Paulo?","ano",1922,"No Theatro Municipal."],["Brasil","Em que ano nasceu Tom Jobim?","ano",1927,"O aeroporto internacional do Rio leva seu nome."],["Brasil","Em que ano o Brasil ganhou seu primeiro Oscar de filme internacional?","ano",2025,"Com 'Ainda Estou Aqui', de Walter Salles."],["Brasil","Quantas línguas indígenas o Censo 2010 identificou no Brasil?","línguas",274,""],["Brasil","Quantos povos indígenas o Censo 2010 identificou no Brasil?","povos",305,""],["Brasil","Quantas pessoas indígenas o Censo 2022 contou no Brasil?","milhões",1.69,"Quase o dobro do contado em 2010."],["Brasil","Em que ano o estado do Tocantins foi criado?","ano",1988,"É o estado mais novo do Brasil."],["Brasil","Quantos estados o Rio São Francisco atravessa ou banha?","estados",5,"MG, BA, PE, AL e SE."],["Brasil","Quantos habitantes o Brasil tinha no primeiro censo, de 1872?","milhões",9.93,""],["Brasil","Em que ano foi criado o IBGE?","ano",1936,""],["Brasil","Quantos times disputam a Série A do Brasileirão?","times",20,""],["Brasil","Quantas rodadas tem o Brasileirão Série A?","rodadas",38,"Cada time joga duas vezes contra cada adversário."],["Brasil","Em que ano o Brasileirão passou a ser disputado em pontos corridos?","ano",2003,"O primeiro campeão nesse formato foi o Cruzeiro."],["Brasil","Quantos gols Pelé marcou na carreira, segundo o Guinness?","gols",1279,"Em 1.363 jogos."],["Brasil","Em que ano Pelé marcou seu milésimo gol?","ano",1969,"De pênalti, no Maracanã, contra o Vasco."],["Brasil","Quantos gols a seleção brasileira marcou na Copa de 2002?","gols",18,"Venceu os sete jogos."],["Brasil","Quantos gols Ronaldo Fenômeno marcou na Copa de 2002?","gols",8,"Dois deles na final contra a Alemanha."],["Brasil","Quantos gols Ronaldo Fenômeno marcou em Copas do Mundo?","gols",15,"Em quatro Copas."],["Brasil","Quantas vezes Marta foi eleita a melhor jogadora do mundo pela FIFA?","vezes",6,"Cinco delas seguidas, de 2006 a 2010."],["Brasil","Quantos gols Marta marcou em Copas do Mundo?","gols",17,"É a maior artilheira da história das Copas, entre homens e mulheres."],["Brasil","Quantas medalhas olímpicas Rebeca Andrade tem?","medalhas",6,"É a maior medalhista olímpica do Brasil."],["Brasil","Quantas medalhas olímpicas tem o velejador Robert Scheidt?","medalhas",5,"Dois ouros, duas pratas e um bronze."],["Brasil","Qual a área do Distrito Federal?","km²",5760,"É a menor unidade da federação."],["Brasil","Em que ano foi inaugurado o metrô de São Paulo?","ano",1974,"Foi o primeiro metrô do Brasil."],["Brasil","Em que ano foi fundada a USP?","ano",1934,""],["Brasil","Qual a temperatura mais baixa oficialmente registrada no Brasil?","°C abaixo de zero",14,"Em Caçador (SC), em 1952."],["Brasil","Qual a temperatura mais alta oficialmente registrada no Brasil?","°C",44.8,"Em Nova Maringá (MT), em novembro de 2023."],["Brasil","Qual a altura do Edifício Itália, em São Paulo?","metros",165,"Inaugurado em 1965."],["Brasil","Quantos degraus tem a Escadaria Selarón, no Rio?","degraus",215,"Coberta por azulejos de mais de 60 países."],["Brasil","Em que ano a Embraer foi fundada?","ano",1969,""],["Brasil","Em que ano o voto feminino foi garantido no Brasil?","ano",1932,"Pelo Código Eleitoral de 1932."],["Brasil","Em que ano a urna eletrônica foi usada pela primeira vez no Brasil?","ano",1996,"Nas eleições municipais daquele ano."],["Brasil","Em que ano Tiradentes foi executado?","ano",1792,"Em 21 de abril, hoje feriado nacional."],["Brasil","Em que ano terminou a Guerra do Paraguai?","ano",1870,"O conflito começou em 1864."],["Brasil","Em que ano o astronauta Marcos Pontes foi ao espaço?","ano",2006,"Foi o primeiro brasileiro no espaço."],["Brasil","Em que ano foi oficializada a letra do Hino Nacional Brasileiro?","ano",1922,"A música é de 1831; a letra, de Osório Duque-Estrada."],["Brasil","Em que ano o Pix foi lançado?","ano",2020,"Em novembro de 2020."],["Brasil","Em que ano o Guaraná Antarctica foi criado?","ano",1921,""],["Brasil","Em que ano Mauricio de Sousa criou a Mônica?","ano",1963,"Inspirada em sua filha."],["Brasil","Em que ano Tarsila do Amaral pintou o 'Abaporu'?","ano",1928,"O nome vem do tupi e significa 'homem que come gente'."],["Brasil","Em que ano foi lançado o filme 'Cidade de Deus'?","ano",2002,"Recebeu quatro indicações ao Oscar."],["Brasil","Em que ano foi lançado o filme 'Central do Brasil'?","ano",1998,"Fernanda Montenegro foi indicada ao Oscar de melhor atriz."],["Brasil","Em que ano aconteceu o primeiro Rock in Rio?","ano",1985,""],["Brasil","Em que ano o Brasil ganhou o primeiro ouro olímpico no futebol masculino?","ano",2016,"Nos pênaltis, contra a Alemanha, no Maracanã."],["Brasil","Em que ano aconteceu o 'Maracanaço'?","ano",1950,"O Uruguai venceu o Brasil por 2 a 1 na decisão da Copa."],["Brasil","Em que ano foi disputada a primeira Corrida de São Silvestre?","ano",1925,""],["Brasil","Qual a distância da Corrida de São Silvestre?","km",15,""],["Brasil","Quantas cédulas diferentes do Real estão em circulação?","cédulas",7,"De R$ 2 a R$ 200."],["Brasil","Em que ano foi lançada a nota de R$ 200?","ano",2020,"A estampa traz um lobo-guará."],["Brasil","Quantos DDDs diferentes existem no Brasil?","DDDs",67,""],["Brasil","Quantos dígitos tem um CPF?","dígitos",11,"Os dois últimos são dígitos verificadores."],["Brasil","Quantos dígitos tem um CEP?","dígitos",8,""],["Brasil","Quantos caracteres tem uma placa de carro no padrão Mercosul?","caracteres",7,"Quatro letras e três números."],["Brasil","Quantos pontos na CNH levam à suspensão, para quem não tem infração gravíssima?","pontos",40,"Com duas gravíssimas, o limite cai para 20."],["Brasil","Quantas horas por semana é a jornada máxima de trabalho pela CLT?","horas",44,""],["Brasil","Quantos dias dura a licença-maternidade padrão no Brasil?","dias",120,"Empresas do programa Empresa Cidadã estendem para 180."],["Brasil","Qual o limite de velocidade padrão para carros em rodovias de pista dupla no Brasil?","km/h",110,"Quando não há placa indicando outro limite."],["Ciência","Qual a velocidade da luz no vácuo?","km/s",299792,"Valor exato: 299.792,458 km/s."],["Ciência","Quantos elementos tem a tabela periódica?","elementos",118,"O último a ganhar nome foi o oganessônio, em 2016."],["Ciência","Qual o número atômico do ouro?","número atômico",79,"O símbolo Au vem do latim aurum."],["Ciência","Qual o número atômico do oxigênio?","número atômico",8,""],["Ciência","Qual o número atômico do carbono?","número atômico",6,"É a base de toda a química da vida."],["Ciência","Qual o número atômico do ferro?","número atômico",26,"O símbolo Fe vem do latim ferrum."],["Ciência","Qual o número atômico do urânio?","número atômico",92,"É o elemento natural mais pesado encontrado em quantidade."],["Ciência","Qual o número atômico da prata?","número atômico",47,"O símbolo Ag vem do latim argentum."],["Ciência","Qual o número atômico do sódio?","número atômico",11,"O símbolo Na vem do latim natrium."],["Ciência","Qual o número atômico do cálcio?","número atômico",20,""],["Ciência","A que temperatura o ferro derrete?","°C",1538,""],["Ciência","A que temperatura o ouro derrete?","°C",1064,""],["Ciência","A que temperatura o chumbo derrete?","°C",327,""],["Ciência","A que temperatura derrete o tungstênio, o metal com maior ponto de fusão?","°C",3422,"Por isso era usado nos filamentos das lâmpadas."],["Ciência","A que temperatura o mercúrio congela?","°C abaixo de zero",38.8,"É o único metal líquido à temperatura ambiente."],["Ciência","A que temperatura o álcool etílico ferve?","°C",78.4,""],["Ciência","Qual a temperatura do zero absoluto?","°C abaixo de zero",273.15,"É o 0 da escala Kelvin."],["Ciência","Em que temperatura as escalas Celsius e Fahrenheit marcam o mesmo número?","graus negativos",40,"−40 °C é igual a −40 °F."],["Ciência","Quantos graus Fahrenheit equivalem a 100 °C?","°F",212,""],["Ciência","Qual a velocidade do som no ar a 20 °C?","m/s",343,"Cerca de 1.235 km/h."],["Ciência","Qual a velocidade do som na água doce?","m/s",1480,"É mais de quatro vezes mais rápido que no ar."],["Ciência","Qual a aceleração da gravidade na superfície da Terra?","m/s²",9.81,"Valor padrão: 9,80665 m/s²."],["Ciência","Que porcentagem do ar é nitrogênio?","%",78,""],["Ciência","Que porcentagem do ar seco é oxigênio?","%",20.95,""],["Ciência","Que porcentagem do ar é argônio?","%",0.93,"É o terceiro gás mais comum da atmosfera."],["Ciência","Quantos átomos tem uma molécula de glicose (C6H12O6)?","átomos",24,""],["Ciência","Qual o pH da água pura a 25 °C?","pH",7,""],["Ciência","Quantas vezes o ouro é mais denso que a água?","vezes",19.3,""],["Ciência","Qual a densidade do ósmio, o elemento mais denso?","g/cm³",22.59,""],["Ciência","Quantos joules tem 1 caloria?","joules",4.184,""],["Ciência","Quantas calorias tem 1 grama de gordura?","kcal",9,""],["Ciência","Quantas calorias tem 1 grama de carboidrato?","kcal",4,""],["Ciência","Quantas calorias tem 1 grama de álcool?","kcal",7,""],["Ciência","Em que ano Einstein publicou a Teoria da Relatividade Especial?","ano",1905,"Foi chamado de seu 'ano milagroso'."],["Ciência","Em que ano Einstein apresentou a Relatividade Geral?","ano",1915,""],["Ciência","De que ano é o Nobel de Física que Einstein ganhou?","ano",1921,"O prêmio só foi entregue em 1922."],["Ciência","Em que ano Isaac Newton publicou os 'Principia'?","ano",1687,"O livro apresentou as leis do movimento e da gravitação."],["Ciência","Em que ano Marie Curie ganhou seu primeiro Nobel?","ano",1903,"Ela ganharia o segundo em 1911, em Química."],["Ciência","Em que ano Mendeleev publicou sua tabela periódica?","ano",1869,""],["Ciência","Em que ano Darwin publicou 'A Origem das Espécies'?","ano",1859,""],["Ciência","Em que ano Watson e Crick descreveram a estrutura do DNA?","ano",1953,"Com base nas imagens de Rosalind Franklin."],["Ciência","Em que ano Alexander Fleming descobriu a penicilina?","ano",1928,"Por acaso, num prato de cultura esquecido."],["Ciência","Em que ano nasceu a ovelha Dolly, o primeiro mamífero clonado?","ano",1996,"Ela foi apresentada ao mundo em 1997."],["Ciência","Em que ano o Projeto Genoma Humano foi declarado concluído?","ano",2003,""],["Ciência","Em que ano foi detectada pela primeira vez uma onda gravitacional?","ano",2015,"A descoberta foi anunciada em 2016."],["Ciência","Em que ano foi anunciada a descoberta do bóson de Higgs?","ano",2012,"No acelerador LHC, na Suíça."],["Ciência","Quantos tipos (sabores) de quarks existem?","tipos",6,"Up, down, charm, strange, top e bottom."],["Ciência","Quantas cores tem o arco-íris, na divisão clássica?","cores",7,"A divisão em sete cores foi popularizada por Newton."],["Ciência","Quantas pontas tem um floco de neve?","pontas",6,"Por causa do formato das moléculas de água no gelo."],["Ciência","Qual a meia-vida do carbono-14?","anos",5730,"É usado para datar fósseis e objetos antigos."],["Ciência","Qual a meia-vida do urânio-238?","bilhões de anos",4.47,"Mais ou menos a idade da Terra."],["Ciência","Qual a dureza do quartzo na escala de Mohs?","Mohs",7,"O diamante é 10."],["Ciência","Quantos quilates tem o ouro puro?","quilates",24,"O ouro 18 quilates tem 75% de ouro."],["Ciência","Quantos miligramas pesa 1 quilate de pedra preciosa?","mg",200,""],["Ciência","Qual a pressão atmosférica padrão ao nível do mar?","hPa",1013.25,""],["Ciência","Qual a velocidade de escape da Terra?","km/s",11.2,"É a velocidade para escapar da gravidade sem propulsão extra."],["Ciência","A que temperatura a água do mar congela, aproximadamente?","°C abaixo de zero",1.9,"O sal baixa o ponto de congelamento."],["Ciência","Quantos elétrons cabem na primeira camada de um átomo?","elétrons",2,""],["Ciência","Qual a frequência da nota Lá usada como padrão de afinação?","Hz",440,""],["Ciência","Até que frequência um ouvido humano jovem consegue ouvir?","Hz",20000,"Com a idade, esse limite cai."],["Ciência","Qual a frequência mais grave que o ouvido humano escuta?","Hz",20,"Abaixo disso é infrassom."],["Ciência","Qual a temperatura de um raio, aproximadamente?","°C",30000,"Cerca de cinco vezes a superfície do Sol."],["Ciência","Quantos volts tem uma pilha AA comum?","volts",1.5,""],["Ciência","Qual a tensão de uma bateria de carro comum?","volts",12,""],["Ciência","Qual a tensão de uma porta USB padrão?","volts",5,""],["Ciência","Quantos metros teria o DNA de uma única célula humana, se fosse esticado?","metros",2,""],["Ciência","Em que ano Fahrenheit inventou o termômetro de mercúrio?","ano",1714,""],["Ciência","Em que ano Galileu apontou um telescópio para o céu pela primeira vez?","ano",1609,""],["Ciência","Em que ano Copérnico publicou sua teoria de que a Terra gira em torno do Sol?","ano",1543,"No mesmo ano de sua morte."],["Ciência","Em que ano Pasteur aplicou pela primeira vez a vacina antirrábica numa pessoa?","ano",1885,"Num menino de 9 anos mordido por um cão."],["Ciência","Em que ano Edward Jenner testou a vacina contra a varíola?","ano",1796,""],["Ciência","Em que ano a OMS declarou a varíola erradicada?","ano",1980,"É a única doença humana erradicada até hoje."],["Ciência","Quantos tipos sanguíneos existem no sistema ABO?","tipos",4,"A, B, AB e O."],["Ciência","Quanto pesa um litro de ar ao nível do mar?","gramas",1.225,""],["Ciência","Qual a densidade do diamante comparada à da água?","vezes",3.51,""],["Ciência","Quantos prótons tem o núcleo de um átomo de hidrogênio comum?","prótons",1,""],["Ciência","Que porcentagem da massa do Sol é hidrogênio, aproximadamente?","%",73,"Quase todo o resto é hélio."],["Ciência","Quantas vezes mais leve que o ar é o hélio?","vezes",7.2,""],["Ciência","Qual a temperatura de ebulição do nitrogênio líquido?","°C abaixo de zero",196,""],["Ciência","A que temperatura o gelo seco (CO2 sólido) vira gás?","°C abaixo de zero",78.5,"Ele passa direto do sólido para o gás."],["Medidas","Quantos litros tem um metro cúbico?","litros",1000,""],["Medidas","Quantos centímetros tem uma polegada?","cm",2.54,""],["Medidas","Quantos metros tem uma milha terrestre?","metros",1609.34,""],["Medidas","Quantos metros tem uma milha náutica?","metros",1852,""],["Medidas","Quantos centímetros tem um pé (unidade inglesa)?","cm",30.48,""],["Medidas","Quantos gramas tem uma libra?","gramas",453.59,""],["Medidas","Quantos gramas tem uma onça (unidade de peso)?","gramas",28.35,""],["Medidas","Quantos litros tem um galão americano?","litros",3.785,""],["Medidas","Quantos metros quadrados tem um hectare?","m²",10000,"É o tamanho de um quadrado de 100 por 100 metros."],["Medidas","Quantos metros quadrados tem um alqueire paulista?","m²",24200,"O alqueire mineiro tem o dobro."],["Medidas","Quantos quilos tem uma arroba?","kg",15,"Medida usada até hoje para gado e café."],["Medidas","Quantos km/h equivalem a 1 nó?","km/h",1.852,"Um nó é uma milha náutica por hora."],["Medidas","Quantos segundos tem um dia?","segundos",86400,""],["Medidas","Quantas horas tem uma semana?","horas",168,""],["Medidas","Quantos minutos tem um dia?","minutos",1440,""],["Medidas","Quantas semanas tem um ano de 365 dias?","semanas",52.14,""],["Medidas","Quantos dias equivalem a 1 milhão de segundos?","dias",11.57,""],["Medidas","Quantos anos equivalem a 1 bilhão de segundos?","anos",31.7,""],["Medidas","Quantos meses do ano têm 31 dias?","meses",7,""],["Medidas","Quantos segundos tem uma semana?","segundos",604800,""],["Medidas","Quantos minutos tem uma semana?","minutos",10080,""],["Medidas","Quantos dias tem 1.000 horas?","dias",41.67,""],["Medidas","Quantos mililitros tem uma colher de sopa?","ml",15,""],["Medidas","Quantos mililitros tem uma colher de chá?","ml",5,""],["Medidas","Quantos mililitros tem uma xícara (medida culinária)?","ml",240,""],["Medidas","Quantos metros tem uma jarda?","metros",0.9144,""],["Medidas","Quantos quilômetros tem uma légua (no Brasil, légua de sesmaria)?","km",6.6,""],["Medidas","Quantos centímetros tem um palmo, na medida tradicional?","cm",22,""],["Medidas","Quantos litros tem um barril de petróleo?","litros",159,""],["Espaço","Qual a distância média entre a Terra e a Lua?","km",384400,"A Lua se afasta cerca de 3,8 cm por ano."],["Espaço","Qual a distância média entre a Terra e o Sol?","milhões de km",149.6,"Essa distância é a unidade astronômica."],["Espaço","Quantos minutos a luz do Sol leva para chegar à Terra?","minutos",8.3,"Cerca de 8 minutos e 20 segundos."],["Espaço","Quantos dias terrestres dura um ano em Vênus?","dias",224.7,""],["Espaço","Quantos dias terrestres dura um ano em Marte?","dias",687,""],["Espaço","Quantos anos terrestres Netuno leva para dar uma volta no Sol?","anos",164.8,""],["Espaço","Quantos anos terrestres Júpiter leva para dar uma volta no Sol?","anos",11.86,""],["Espaço","Quantos anos terrestres Saturno leva para dar uma volta no Sol?","anos",29.46,""],["Espaço","Quantos dias Mercúrio leva para dar uma volta no Sol?","dias",88,"É o planeta mais rápido."],["Espaço","Quantas horas dura um dia em Júpiter?","horas",9.9,"É o dia mais curto do Sistema Solar."],["Espaço","Quantas horas dura um dia em Marte?","horas",24.6,"Um dia marciano se chama 'sol'."],["Espaço","Quantos dias terrestres Vênus leva para girar uma vez em torno de si mesmo?","dias",243,"O dia de Vênus é mais longo que o seu ano."],["Espaço","Qual a temperatura da superfície do Sol?","°C",5500,""],["Espaço","Qual a temperatura do núcleo do Sol?","milhões de °C",15,""],["Espaço","Quantas Terras caberiam dentro do Sol?","Terras",1300000,""],["Espaço","Quantas vezes o diâmetro do Sol é maior que o da Terra?","vezes",109,""],["Espaço","Qual o diâmetro da Terra na Linha do Equador?","km",12756,""],["Espaço","Qual a circunferência da Terra na Linha do Equador?","km",40075,""],["Espaço","Qual o diâmetro da Lua?","km",3474,"É cerca de um quarto do diâmetro da Terra."],["Espaço","Qual a idade estimada do Universo?","bilhões de anos",13.8,""],["Espaço","Qual a idade estimada da Terra?","bilhões de anos",4.54,""],["Espaço","Qual a idade estimada do Sol?","bilhões de anos",4.6,""],["Espaço","Quantas luas tem Marte?","luas",2,"Fobos e Deimos."],["Espaço","Quantos planetas tem o Sistema Solar?","planetas",8,""],["Espaço","Em que ano Plutão deixou de ser considerado planeta?","ano",2006,""],["Espaço","Em que ano Plutão foi descoberto?","ano",1930,"Por Clyde Tombaugh."],["Espaço","Em que ano o satélite Sputnik foi lançado?","ano",1957,"Foi o primeiro satélite artificial."],["Espaço","Em que ano Yuri Gagarin se tornou o primeiro humano no espaço?","ano",1961,""],["Espaço","Quantos minutos durou o voo de Yuri Gagarin?","minutos",108,"Ele deu uma volta completa na Terra."],["Espaço","Em que ano o ser humano pisou na Lua pela primeira vez?","ano",1969,"Apollo 11, em 20 de julho."],["Espaço","Quantas pessoas já caminharam na Lua?","pessoas",12,"Todas entre 1969 e 1972."],["Espaço","Quantas missões Apollo pousaram na Lua?","missões",6,"A Apollo 13 teve que voltar sem pousar."],["Espaço","Em que ano foi a última missão tripulada a pousar na Lua?","ano",1972,"Apollo 17."],["Espaço","Quantos quilos de rochas lunares as missões Apollo trouxeram?","kg",382,""],["Espaço","Em que ano o Telescópio Hubble foi lançado?","ano",1990,""],["Espaço","Em que ano o Telescópio James Webb foi lançado?","ano",2021,"No dia de Natal."],["Espaço","A quantos km da Terra fica o Telescópio James Webb?","km",1500000,""],["Espaço","A que altitude orbita a Estação Espacial Internacional, aproximadamente?","km",400,""],["Espaço","Quantas voltas na Terra a Estação Espacial dá por dia?","voltas",15.5,"Os astronautas veem cerca de 16 nasceres do sol por dia."],["Espaço","Qual a velocidade da Estação Espacial Internacional?","km/h",27600,""],["Espaço","Em que ano a sonda Voyager 1 foi lançada?","ano",1977,"É o objeto humano mais distante da Terra."],["Espaço","Em que ano a Voyager 1 entrou no espaço interestelar?","ano",2012,""],["Espaço","Em que ano o primeiro jipe-robô pousou em Marte?","ano",1997,"Chamava-se Sojourner."],["Espaço","Em que ano o jipe-robô Curiosity pousou em Marte?","ano",2012,""],["Espaço","Qual a altura do Monte Olimpo de Marte, o maior vulcão do Sistema Solar?","km",21.9,"Quase três Everests."],["Espaço","Quantas vezes a gravidade da Lua é menor que a da Terra?","vezes",6,""],["Espaço","Qual a temperatura média da superfície de Vênus?","°C",464,"É o planeta mais quente, mais até que Mercúrio."],["Espaço","Qual a velocidade da Terra ao redor do Sol?","km/s",29.8,"Mais de 100 mil km/h."],["Espaço","Qual a distância até Proxima Centauri, a estrela mais próxima do Sol?","anos-luz",4.24,""],["Espaço","Quantos km tem um ano-luz?","trilhões de km",9.46,""],["Espaço","Qual o diâmetro aproximado da Via Láctea?","mil anos-luz",100,""],["Espaço","Quantos milhões de anos o Sol leva para dar uma volta no centro da Via Láctea?","milhões de anos",230,"É o chamado ano galáctico."],["Espaço","A que distância fica a galáxia de Andrômeda?","milhões de anos-luz",2.5,"Dá para vê-la a olho nu em céus escuros."],["Espaço","Quantas constelações oficiais existem?","constelações",88,""],["Espaço","De quantos em quantos anos o cometa Halley volta, aproximadamente?","anos",76,""],["Espaço","Em que ano o cometa Halley deve voltar a passar perto da Terra?","ano",2061,""],["Espaço","Em que ano o cometa Halley passou pela última vez?","ano",1986,""],["Espaço","Quantos dias a Lua leva para completar um ciclo de fases?","dias",29.5,""],["Espaço","Quantos segundos a luz da Lua leva para chegar à Terra?","segundos",1.3,""],["Espaço","Quantas horas a luz do Sol leva para chegar a Netuno?","horas",4.1,""],["Espaço","Qual a temperatura média da superfície de Marte?","°C abaixo de zero",60,""],["Espaço","Quantas vezes a massa da Terra é maior que a da Lua?","vezes",81,""],["Espaço","Quantas Terras caberiam dentro de Júpiter?","Terras",1321,""],["Espaço","Qual o diâmetro de Júpiter?","km",139820,""],["Espaço","Em que ano a primeira mulher foi ao espaço?","ano",1963,"A soviética Valentina Tereshkova."],["Espaço","Em que ano o ônibus espacial fez seu primeiro voo?","ano",1981,"Com o Columbia."],["Espaço","Quantas missões fez o programa de ônibus espaciais da NASA?","missões",135,""],["Espaço","Em que ano o último ônibus espacial voou?","ano",2011,"Com o Atlantis."],["Espaço","Em que ano a SpaceX levou astronautas pela primeira vez à Estação Espacial?","ano",2020,""],["Espaço","Em que ano a sonda New Horizons passou por Plutão?","ano",2015,""],["Espaço","A quantos km de altitude fica a Linha de Kármán, onde começa o espaço?","km",100,""],["Espaço","Qual o diâmetro de Plutão?","km",2377,"É menor que a nossa Lua."],["Espaço","Em que ano a cadela Laika foi ao espaço?","ano",1957,"Foi o primeiro animal a orbitar a Terra."],["Espaço","Quantos dias a Lua leva para dar uma volta completa em torno da Terra?","dias",27.3,""],["Espaço","Quantos km/h equivalem à velocidade da luz, aproximadamente?","milhões de km/h",1079,""],["Espaço","Quantos planetas anões são reconhecidos oficialmente?","planetas anões",5,"Plutão, Ceres, Éris, Haumea e Makemake."],["Espaço","Qual a inclinação do eixo da Terra?","graus",23.4,"É ela que causa as estações do ano."],["Espaço","Quantos km tem o diâmetro do Sol?","milhões de km",1.39,""],["Espaço","Qual a temperatura média da superfície da Terra?","°C",15,""],["Corpo humano","Quantos ossos tem o corpo de um adulto?","ossos",206,"Os bebês nascem com mais, que vão se fundindo."],["Corpo humano","Quantos dentes tem um adulto com a dentição completa?","dentes",32,"Contando os quatro sisos."],["Corpo humano","Quantos dentes de leite tem uma criança?","dentes",20,""],["Corpo humano","Quantos litros de sangue tem um adulto, em média?","litros",5,""],["Corpo humano","Quantas vezes o coração bate por dia, aproximadamente?","batidas",100000,""],["Corpo humano","Quantos músculos tem o corpo humano, aproximadamente?","músculos",600,""],["Corpo humano","Quantos pares de cromossomos tem uma célula humana?","pares",23,""],["Corpo humano","Quantos pares de costelas tem uma pessoa?","pares",12,""],["Corpo humano","Quantas vértebras tem o pescoço humano?","vértebras",7,"Igual ao de uma girafa."],["Corpo humano","Quantos ossos tem uma mão humana?","ossos",27,""],["Corpo humano","Quantos ossos tem um pé humano?","ossos",26,""],["Corpo humano","Qual o comprimento do intestino delgado de um adulto, aproximadamente?","metros",6,""],["Corpo humano","Qual o comprimento do intestino grosso de um adulto?","metros",1.5,""],["Corpo humano","Quanto pesa o cérebro de um adulto, em média?","gramas",1400,""],["Corpo humano","Quantos neurônios tem o cérebro humano, aproximadamente?","bilhões",86,""],["Corpo humano","Qual a área da pele de um adulto, aproximadamente?","m²",2,"A pele é o maior órgão do corpo."],["Corpo humano","Quantos fios de cabelo tem uma pessoa, em média?","mil fios",100,""],["Corpo humano","Quantos centímetros o cabelo cresce por mês, em média?","cm",1.25,""],["Corpo humano","Quantos milímetros a unha da mão cresce por mês, em média?","mm",3.5,"As unhas dos pés crescem mais devagar."],["Corpo humano","Quantos ossos tem o crânio humano?","ossos",22,""],["Corpo humano","Quantos ossos tem o ouvido médio?","ossos",3,"Martelo, bigorna e estribo."],["Corpo humano","Qual o tamanho do estribo, o menor osso do corpo?","mm",3,""],["Corpo humano","Qual a temperatura normal do corpo humano em Fahrenheit?","°F",98.6,"Equivale a 37 °C."],["Corpo humano","Quantos litros de ar um adulto respira por dia, aproximadamente?","litros",11000,""],["Corpo humano","Quantos dias vive uma hemácia (glóbulo vermelho)?","dias",120,""],["Corpo humano","Que porcentagem do corpo de um adulto é água?","%",60,""],["Corpo humano","Quantas semanas dura uma gestação humana típica?","semanas",40,""],["Corpo humano","Quanto pesa o fígado de um adulto?","kg",1.5,"É o maior órgão interno."],["Corpo humano","Quanto pesa o coração de um adulto, aproximadamente?","gramas",300,""],["Corpo humano","Quantos litros de sangue o coração bombeia por minuto em repouso?","litros",5,""],["Corpo humano","Quantas câmaras tem o coração humano?","câmaras",4,"Dois átrios e dois ventrículos."],["Corpo humano","Quantos lobos tem o pulmão direito?","lobos",3,"O esquerdo tem só dois, para dar espaço ao coração."],["Corpo humano","Quantos tipos de cones (células que veem cor) tem o olho humano?","tipos",3,""],["Corpo humano","Qual o diâmetro do olho humano adulto?","mm",24,""],["Corpo humano","Quantas vértebras tem a região lombar da coluna?","vértebras",5,""],["Corpo humano","Qual a velocidade dos impulsos nervosos mais rápidos?","m/s",120,""],["Corpo humano","Qual o comprimento do esôfago de um adulto?","cm",25,""],["Corpo humano","Quantos ossos tem o braço, do ombro ao punho?","ossos",3,"Úmero, rádio e ulna."],["Corpo humano","Quantos ossos tem a perna, do quadril ao tornozelo, contando a patela?","ossos",4,"Fêmur, patela, tíbia e fíbula."],["Corpo humano","Quantos dentes incisivos tem um adulto?","dentes",8,""],["Corpo humano","Quantos dentes molares tem um adulto, contando os sisos?","dentes",12,""],["Corpo humano","Qual era a altura de Robert Wadlow, o homem mais alto da história?","cm",272,""],["Corpo humano","Com que idade morreu Jeanne Calment, a pessoa mais velha já registrada?","anos",122,"Ela morreu em 1997, na França."],["Corpo humano","Quantas horas de sono por noite são recomendadas para adultos, no mínimo?","horas",7,""],["Corpo humano","Quantas vezes um adulto respira por dia, aproximadamente?","respirações",20000,""],["Corpo humano","Qual o comprimento médio do fêmur, o maior osso do corpo?","cm",48,""],["Animais","Quantas patas tem uma aranha?","patas",8,"Aranhas não são insetos: são aracnídeos."],["Animais","Quantas patas tem um inseto?","patas",6,""],["Animais","Quantos corações tem um polvo?","corações",3,"E o sangue dele é azul."],["Animais","Quantos braços tem uma lula, contando os tentáculos?","braços",10,""],["Animais","Qual a velocidade máxima de um guepardo, aproximadamente?","km/h",110,"É o animal terrestre mais rápido."],["Animais","Qual a velocidade de um falcão-peregrino em mergulho, no recorde medido?","km/h",389,"É o animal mais rápido do planeta."],["Animais","Qual o comprimento máximo de uma baleia-azul?","metros",30,"É o maior animal que já existiu."],["Animais","Quantos meses dura a gestação de uma elefanta?","meses",22,"É a gestação mais longa entre os mamíferos terrestres."],["Animais","Quantos meses dura a gestação de uma vaca?","meses",9,"Igual à humana."],["Animais","Quantos dias dura a gestação de uma cadela, em média?","dias",63,""],["Animais","Quantos dias leva para um ovo de galinha chocar?","dias",21,""],["Animais","Qual a altura máxima de uma girafa macho, aproximadamente?","metros",5.5,"É o animal mais alto do mundo."],["Animais","Quantas vértebras tem o pescoço de uma girafa?","vértebras",7,"O mesmo número que o nosso, só que muito maiores."],["Animais","Quantos compartimentos tem o estômago de uma vaca?","compartimentos",4,""],["Animais","Quantas horas por dia um coala dorme, aproximadamente?","horas",20,"A dieta de eucalipto dá pouquíssima energia."],["Animais","Qual a altura de um pinguim-imperador adulto, em média?","cm",115,"É a maior espécie de pinguim."],["Animais","Quantos olhos tem uma abelha?","olhos",5,"Dois grandes e três pequenos no topo da cabeça."],["Animais","Quantas asas tem uma abelha?","asas",4,""],["Animais","Quanto pesa um elefante-africano macho adulto, aproximadamente?","toneladas",6,"É o maior animal terrestre."],["Animais","Quanto pesa o coração de uma baleia-azul, aproximadamente?","kg",180,""],["Animais","Quantos minutos um cachalote consegue ficar debaixo d'água?","minutos",90,""],["Animais","Qual a envergadura máxima do albatroz-errante?","metros",3.5,"É a maior envergadura entre as aves vivas."],["Animais","Qual o tamanho do colibri-abelha, a menor ave do mundo?","cm",5,"Vive em Cuba."],["Animais","Quanto pesa um avestruz macho adulto, aproximadamente?","kg",150,""],["Animais","Qual a velocidade máxima de um avestruz correndo?","km/h",70,"É a ave mais rápida em terra."],["Animais","Quanto pesa um ovo de avestruz, em média?","kg",1.4,"Equivale a mais de 20 ovos de galinha."],["Animais","Quantos anos pode viver uma baleia-da-groenlândia?","anos",200,"É o mamífero mais longevo conhecido."],["Animais","Quantas espécies de tubarão existem, aproximadamente?","espécies",500,""],["Animais","Quantas espécies de aves existem no mundo, aproximadamente?","espécies",11000,""],["Animais","Quantos dedos tem a pata dianteira de um gato?","dedos",5,""],["Animais","Quantos dedos tem a pata traseira de um gato?","dedos",4,""],["Animais","Quantos bigodes um gato costuma ter, somando os dois lados?","bigodes",24,""],["Animais","Quantos dentes tem um cachorro adulto?","dentes",42,""],["Animais","Quantos dentes tem um gato adulto?","dentes",30,""],["Animais","Qual o comprimento de um crocodilo-de-água-salgada macho grande?","metros",6,"É o maior réptil vivo."],["Animais","Quantos km uma andorinha-do-ártico voa por ano na migração, aproximadamente?","km",70000,"Ela vai do Ártico à Antártida e volta."],["Animais","Quantas patas tem um caranguejo, contando as pinças?","patas",10,""],["Animais","Quantos braços tem uma estrela-do-mar comum?","braços",5,""],["Animais","Quantas câmaras tem o coração de um peixe?","câmaras",2,""],["Animais","Quantos ovos uma abelha-rainha pode botar por dia?","ovos",2000,""],["Animais","Qual a distância de um salto de canguru-vermelho, no máximo?","metros",9,""],["Animais","Quantos litros de água um camelo pode beber de uma vez?","litros",100,"Em cerca de dez minutos."],["Animais","Qual o comprimento da língua de uma girafa?","cm",50,"Ela é escura para não queimar no sol."],["Animais","Quantas espécies de mamíferos existem, aproximadamente?","espécies",6500,""],["Animais","Quantas patas tem um escorpião?","patas",8,""],["Animais","Quantas formigas existem na Terra, segundo um estudo de 2022?","quatrilhões",20,"Cerca de 2,5 milhões de formigas para cada pessoa."],["Animais","Quantos olhos tem a maioria das aranhas?","olhos",8,""],["Animais","Quantas espécies de cobras existem, aproximadamente?","espécies",4000,""],["Animais","Qual a velocidade máxima de um cavalo de corrida?","km/h",70,""],["Animais","Qual a velocidade máxima de um leão?","km/h",80,"Mas ele só aguenta essa velocidade por poucos segundos."],["Animais","Qual a velocidade máxima de um galgo?","km/h",72,"É o cão mais rápido."],["Animais","Qual a velocidade máxima atingida por Usain Bolt no recorde dos 100 m?","km/h",44.7,""],["Animais","Quantas vezes o próprio peso uma formiga consegue carregar?","vezes",50,""],["Animais","Quantas horas por dia um gato dorme, em média?","horas",15,""],["Animais","Quanto pesa um filhote de panda-gigante ao nascer?","gramas",100,"É cerca de 1/900 do peso da mãe."],["Animais","Quanto pesa um filhote de baleia-azul ao nascer?","toneladas",2.5,""],["Animais","Qual o comprimento máximo registrado de um tubarão-baleia, o maior peixe?","metros",18.8,""],["Animais","Qual o comprimento de um tubarão-branco adulto grande?","metros",6,""],["Animais","Quantas vezes por minuto bate o coração de um beija-flor em atividade?","batidas",1200,""],["Animais","Quantas vezes por minuto bate o coração de uma baleia-azul num mergulho profundo?","batidas",2,""],["Animais","Qual o diâmetro do olho de uma lula-gigante?","cm",27,"É um dos maiores olhos do reino animal."],["Animais","Quantos dias vive uma mosca doméstica, em média?","dias",28,""],["Animais","Quantas espécies de morcegos existem, aproximadamente?","espécies",1400,"São cerca de 1/5 de todos os mamíferos."],["Animais","Qual a altura de um avestruz adulto?","metros",2.7,"É a maior ave viva."],["Animais","Qual a altura de um elefante-africano macho, até o ombro?","metros",4,""],["Animais","Que porcentagem do DNA humano é igual ao do chimpanzé?","%",98.8,""],["Animais","Quantos cromossomos tem um cachorro?","cromossomos",78,""],["Animais","Quantos cromossomos tem um gato?","cromossomos",38,""],["Animais","Quantos cromossomos tem um chimpanzé?","cromossomos",48,"Dois a mais que nós."],["Animais","Quantos cromossomos tem um cavalo?","cromossomos",64,""],["Animais","Qual o comprimento da maior cobra já medida em cativeiro, a píton Medusa?","metros",7.67,""],["Animais","Qual a envergadura máxima do condor-dos-andes?","metros",3.3,""],["Animais","A que altitude voava o abutre que bateu o recorde de voo mais alto de uma ave?","metros",11300,"Ele colidiu com um avião sobre a Costa do Marfim."],["Animais","Qual a profundidade do mergulho recorde de um pinguim-imperador?","metros",564,""],["Animais","Quantos dias o pinguim-imperador macho choca o ovo sem comer?","dias",65,""],["Animais","Quantos ossos tem o pescoço de uma coruja (vértebras cervicais)?","vértebras",14,"Por isso ela gira a cabeça 270 graus."],["Animais","Quantos graus uma coruja consegue girar a cabeça?","graus",270,""],["Animais","Quantos quilos de bambu um panda-gigante come por dia, no máximo?","kg",38,""],["Animais","Quanto pode pesar um urso-polar macho grande?","kg",700,""],["Animais","Quantos anos vive um papagaio-cinzento em cativeiro, em média?","anos",50,""],["Animais","Qual o tamanho do menor sapo conhecido, da Nova Guiné?","mm",7.7,"É um dos menores vertebrados do mundo."],["Animais","Quantas pernas tem uma lagosta, contando as garras?","patas",10,""],["Animais","Qual a velocidade de nado de um pinguim-gentoo, o mais rápido?","km/h",36,""],["Animais","Qual a temperatura corporal normal de um cachorro?","°C",38.5,""],["Animais","Quantas espécies de primatas existem no Brasil, aproximadamente?","espécies",140,"É o país com mais primatas no mundo."],["Animais","Quantos dentes tem um tamanduá-bandeira?","dentes",0,"Ele não tem dente nenhum."],["Animais","Quantos centímetros de língua um tamanduá-bandeira consegue pôr para fora?","cm",60,""],["Animais","Quantos litros de leite uma vaca leiteira de alta produção dá por dia?","litros",30,""],["Animais","Quantas vezes por segundo um mosquito bate as asas, aproximadamente?","vezes",600,"Esse é o zumbido que ouvimos."],["Natureza","Qual a altura da Hyperion, a árvore mais alta do mundo?","metros",116,"É uma sequoia-vermelha da Califórnia."],["Natureza","Qual a idade aproximada de Matusalém, um dos pinheiros mais velhos do mundo?","anos",4850,"A localização exata é mantida em segredo."],["Natureza","Quantas espécies de árvores existem na Amazônia, aproximadamente?","espécies",16000,""],["Natureza","Quantas árvores existem no mundo, segundo um estudo de 2015?","trilhões",3,"Cerca de 400 árvores por pessoa."],["Natureza","Qual o diâmetro da Rafflesia, a maior flor do mundo?","cm",100,"Ela tem cheiro de carne podre."],["Natureza","Quanto uma espécie de bambu pode crescer em um único dia?","cm",91,""],["Natureza","Qual o diâmetro máximo da folha da vitória-régia?","metros",3,""],["Natureza","Quantas espécies de plantas conhecidas existem, aproximadamente?","mil espécies",390,""],["Natureza","Que porcentagem do oxigênio da Terra vem dos oceanos, segundo estimativas?","%",50,"Graças ao fitoplâncton."],["Natureza","Quantos anos uma garrafa plástica leva para se decompor, segundo estimativas comuns?","anos",450,""],["Natureza","Quantos raios caem na Terra por segundo, em média?","raios",44,""],["Natureza","A partir de que velocidade de vento um furacão é de categoria 5?","km/h",252,""],["Natureza","Qual a maior rajada de vento já medida na Terra, fora de tornados?","km/h",408,"Na Austrália, em 1996."],["Natureza","Qual a magnitude do maior terremoto já registrado, no Chile em 1960?","magnitude",9.5,""],["Natureza","Qual a altura da onda de 1958 na baía Lituya, no Alasca, a maior já registrada?","metros",524,""],["Natureza","Qual a altura das erupções do gêiser Steamboat, o maior ativo do mundo?","metros",90,"Fica no Parque de Yellowstone."],["Natureza","Em que ano o Vesúvio destruiu Pompeia?","ano",79,""],["Natureza","Em que ano aconteceu a grande erupção do vulcão Krakatoa?","ano",1883,"O som foi ouvido a quase 5 mil km de distância."],["Natureza","A partir de que velocidade de vento um tornado é classificado como EF5?","km/h",322,""],["Natureza","Quantos tornados acontecem nos EUA por ano, em média?","tornados",1200,""],["Natureza","Que porcentagem da água da Terra é doce?","%",2.5,""],["Natureza","Que porcentagem da água doce do planeta está congelada?","%",69,""],["Natureza","Quantas espécies de orquídeas existem, aproximadamente?","mil espécies",28,"É uma das maiores famílias de plantas."],["Natureza","Qual a altura máxima de uma palmeira-de-cera, a mais alta do mundo?","metros",60,"É a árvore nacional da Colômbia."],["Natureza","Quantas toneladas pode pesar uma sequoia-gigante como a General Sherman?","toneladas",1900,""],["História","Em que ano caiu o Muro de Berlim?","ano",1989,"Em 9 de novembro."],["História","Em que ano começou a Primeira Guerra Mundial?","ano",1914,""],["História","Em que ano terminou a Primeira Guerra Mundial?","ano",1918,""],["História","Em que ano começou a Segunda Guerra Mundial?","ano",1939,""],["História","Em que ano terminou a Segunda Guerra Mundial?","ano",1945,""],["História","Em que ano Colombo chegou à América?","ano",1492,""],["História","Em que ano começou a Revolução Francesa?","ano",1789,"Com a Queda da Bastilha, em 14 de julho."],["História","Em que ano foi declarada a independência dos Estados Unidos?","ano",1776,""],["História","Em que ano o Titanic afundou?","ano",1912,"Em sua viagem inaugural."],["História","Quantas pessoas morreram no naufrágio do Titanic, aproximadamente?","pessoas",1500,""],["História","Qual o comprimento do Titanic?","metros",269,""],["História","Em que ano caiu o Império Romano do Ocidente?","ano",476,""],["História","Em que ano os otomanos tomaram Constantinopla?","ano",1453,""],["História","Em que ano Gutenberg imprimiu sua famosa Bíblia, aproximadamente?","ano",1455,""],["História","Em que ano foi assinada a Magna Carta, na Inglaterra?","ano",1215,""],["História","Em que ano a União Soviética deixou de existir?","ano",1991,""],["História","Em que ano foi fundada a ONU?","ano",1945,""],["História","Em que ano Nelson Mandela foi libertado da prisão?","ano",1990,""],["História","Quantos anos Nelson Mandela passou preso?","anos",27,""],["História","Em que ano Mandela se tornou presidente da África do Sul?","ano",1994,""],["História","Em que ano aconteceram os ataques de 11 de setembro?","ano",2001,""],["História","Em que ano as notas e moedas de euro começaram a circular?","ano",2002,""],["História","Em que ano terminou a Guerra do Vietnã?","ano",1975,""],["História","Quantos anos durou a Guerra dos Cem Anos, entre Inglaterra e França?","anos",116,"De 1337 a 1453."],["História","Em que ano Napoleão foi derrotado em Waterloo?","ano",1815,""],["História","Em que ano Napoleão se coroou imperador?","ano",1804,""],["História","Em que ano Abraham Lincoln foi assassinado?","ano",1865,""],["História","Em que ano John F. Kennedy foi assassinado?","ano",1963,""],["História","Em que ano Martin Luther King fez o discurso 'Eu tenho um sonho'?","ano",1963,""],["História","Em que ano as mulheres conquistaram o voto em igualdade com os homens no Reino Unido?","ano",1928,""],["História","Em que ano a Nova Zelândia deu voto às mulheres, a primeira nação a fazer isso?","ano",1893,""],["História","Em que ano aconteceu o acidente nuclear de Chernobyl?","ano",1986,""],["História","Em que ano antes de Cristo morreu Cleópatra?","a.C.",30,""],["História","Em que ano antes de Cristo Júlio César foi assassinado?","a.C.",44,"Nos Idos de Março."],["História","Quantos anos tem a Grande Pirâmide de Gizé, aproximadamente?","anos",4500,""],["História","Qual era a altura original da Grande Pirâmide de Gizé?","metros",146.6,"Foi a construção mais alta do mundo por quase 4 mil anos."],["História","Quantos blocos de pedra tem a Grande Pirâmide, aproximadamente?","milhões",2.3,""],["História","Em que ano foi descoberta a tumba de Tutancâmon?","ano",1922,""],["História","Com quantos anos Tutancâmon morreu, aproximadamente?","anos",19,""],["História","Em que ano antes de Cristo aconteceram os primeiros Jogos Olímpicos da Antiguidade?","a.C.",776,""],["História","Em que ano aconteceram os primeiros Jogos Olímpicos modernos?","ano",1896,"Em Atenas."],["História","Em que ano Martinho Lutero publicou suas 95 teses?","ano",1517,""],["História","Em que ano Vasco da Gama chegou à Índia por mar?","ano",1498,""],["História","Em que ano Fernão de Magalhães partiu para a primeira volta ao mundo?","ano",1519,""],["História","Quantos navios partiram na expedição de Fernão de Magalhães?","navios",5,"Só um voltou."],["História","Quantos homens voltaram da expedição de Magalhães, que partiu com cerca de 240?","homens",18,"Magalhães morreu no caminho, nas Filipinas."],["História","Em que ano caiu Tenochtitlán, a capital asteca?","ano",1521,""],["História","Em que ano antes de Cristo Roma foi fundada, segundo a tradição?","a.C.",753,""],["História","Em que ano depois de Cristo o Coliseu foi inaugurado?","ano",80,""],["História","Quantos espectadores cabiam no Coliseu, segundo estimativas?","mil pessoas",50,""],["História","Em que ano a Peste Negra chegou à Europa?","ano",1347,""],["História","Em que ano aconteceu a Revolução Russa?","ano",1917,""],["História","Em que ano foi proclamada a República Popular da China?","ano",1949,""],["História","Em que ano a Índia se tornou independente?","ano",1947,""],["História","Em que ano começou a Guerra Civil Americana?","ano",1861,""],["História","Em que ano a Alemanha foi reunificada?","ano",1990,""],["História","Em que ano foi construído o Muro de Berlim?","ano",1961,""],["História","Quantos anos o Muro de Berlim ficou de pé?","anos",28,""],["História","Qual era a extensão total do Muro de Berlim?","km",155,""],["História","Em que ano o Concorde fez seu último voo comercial?","ano",2003,""],["História","Em que ano o dirigível Hindenburg pegou fogo?","ano",1937,""],["História","Em que ano aconteceu a quebra da Bolsa de Nova York?","ano",1929,""],["História","Em que ano foi assinado o Tratado de Tordesilhas?","ano",1494,""],["História","Em que ano foi assinado o Tratado de Versalhes?","ano",1919,""],["História","Em que ano aconteceu a Revolução dos Cravos, em Portugal?","ano",1974,""],["História","Em que ano um terremoto destruiu Lisboa?","ano",1755,""],["História","Em que ano Elizabeth II foi coroada?","ano",1953,""],["História","Por quantos anos Elizabeth II reinou?","anos",70,"É o reinado mais longo da história britânica."],["História","Por quantos anos Luís XIV reinou na França?","anos",72,"É o reinado mais longo de um monarca europeu."],["História","Em que ano a Estátua da Liberdade foi inaugurada?","ano",1886,"Foi um presente da França aos EUA."],["História","Em que ano a Torre Eiffel foi inaugurada?","ano",1889,"Para a Exposição Universal de Paris."],["História","Em que ano James Watt patenteou sua máquina a vapor aprimorada?","ano",1769,""],["História","Em que ano nasceu Leonardo da Vinci?","ano",1452,""],["História","Em que ano morreu William Shakespeare?","ano",1616,""],["História","Em que ano nasceu Mozart?","ano",1756,""],["História","Com quantos anos Mozart morreu?","anos",35,""],["História","Em que ano morreu Beethoven?","ano",1827,""],["História","Em que ano Gandhi foi assassinado?","ano",1948,""],["História","Em que ano foi inaugurado o Canal de Suez?","ano",1869,""],["História","Em que ano o topo do Everest foi alcançado pela primeira vez?","ano",1953,"Por Edmund Hillary e Tenzing Norgay."],["História","Em que ano Roald Amundsen chegou ao Polo Sul?","ano",1911,""],["História","Em que ano Joana d'Arc foi executada?","ano",1431,""],["História","Com quantos anos Joana d'Arc morreu?","anos",19,""],["História","Em que ano foi encontrada a Pedra de Roseta?","ano",1799,""],["História","Em que ano Champollion decifrou os hieróglifos egípcios?","ano",1822,""],["História","Em que ano começou a Primavera Árabe?","ano",2010,""],["História","Em que ano a OMS declarou a pandemia de Covid-19?","ano",2020,""],["História","Em que ano a Ponte Golden Gate foi inaugurada?","ano",1937,""],["História","Em que ano foi aprovada a Declaração Universal dos Direitos Humanos?","ano",1948,""],["História","Quantos artigos tem a Declaração Universal dos Direitos Humanos?","artigos",30,""],["História","Em que ano Inglaterra e Escócia se uniram, formando a Grã-Bretanha?","ano",1707,""],["História","Em que ano depois de Cristo começou a construção da Muralha de Adriano?","ano",122,""],["História","Em que ano foi assinado o armistício da Guerra da Coreia?","ano",1953,""],["História","Em que ano Hong Kong voltou para a China?","ano",1997,""],["História","Em que ano Macau voltou para a China?","ano",1999,""],["História","Em que ano morreu Cristóvão Colombo?","ano",1506,""],["História","Em que ano foi criada a Coca-Cola?","ano",1886,"Era vendida como xarope em farmácias."],["História","Em que ano foi fundada a Disney?","ano",1923,""],["História","Em que ano foi fundada a Nintendo?","ano",1889,"Ela começou fabricando cartas de baralho."],["História","Em que ano foi fundada a LEGO?","ano",1932,""],["História","Em que ano a Ford lançou o Modelo T?","ano",1908,""],["História","Quantos carros Ford Modelo T foram fabricados?","milhões",15,""],["História","Em que ano a população mundial chegou a 8 bilhões, segundo a ONU?","ano",2022,""],["História","Em que ano foi inaugurado o Canal do Panamá?","ano",1914,""],["História","Em que ano o Japão reabriu seus portos, com a chegada do comodoro Perry?","ano",1853,""],["História","Em que ano morreu a Rainha Elizabeth II?","ano",2022,""],["História","Em que ano começou a Guerra do Paraguai?","ano",1864,""],["História","Quantos anos durou a construção da catedral de Notre-Dame de Paris?","anos",182,"De 1163 a 1345."],["História","Em que ano a Notre-Dame de Paris pegou fogo?","ano",2019,""],["História","Em que ano a Notre-Dame de Paris foi reaberta após o incêndio?","ano",2024,""],["História","Em que ano foram escolhidas as Novas Sete Maravilhas do Mundo?","ano",2007,"O Cristo Redentor está entre elas."],["História","Quantas das Sete Maravilhas do Mundo Antigo ainda existem?","maravilhas",1,"Só a Grande Pirâmide de Gizé."],["História","Em que ano o papa Leão XIV foi eleito?","ano",2025,""],["História","Quantos papas a Igreja Católica teve, contando até Leão XIV?","papas",267,""],["História","Em que ano começou a construção da Sagrada Família, em Barcelona?","ano",1882,"Ela ainda está em obras."],["História","Em que ano foi inaugurada a Ópera de Sydney?","ano",1973,""],["Esportes","Quantos minutos dura uma partida de futebol, sem acréscimos?","minutos",90,""],["Esportes","Qual o comprimento máximo de um campo de futebol oficial?","metros",120,"O mínimo é 90 metros."],["Esportes","Qual a largura de um gol de futebol?","metros",7.32,"São 8 jardas."],["Esportes","Qual a altura de um gol de futebol?","metros",2.44,"São 8 pés."],["Esportes","A quantos metros do gol fica a marca do pênalti?","metros",11,""],["Esportes","Qual a altura do aro da cesta de basquete?","metros",3.05,"São 10 pés."],["Esportes","Qual a altura da rede de vôlei masculino?","metros",2.43,""],["Esportes","Qual a altura da rede de vôlei feminino?","metros",2.24,""],["Esportes","Até quantos pontos vai um set de vôlei, exceto o tie-break?","pontos",25,""],["Esportes","Quantos buracos tem um campo de golfe padrão?","buracos",18,""],["Esportes","Quantos jogadores tem um time de rúgbi union em campo?","jogadores",15,""],["Esportes","Quantos jogadores tem um time de beisebol em campo?","jogadores",9,""],["Esportes","Quantos jogadores tem um time de handebol em quadra, contando o goleiro?","jogadores",7,""],["Esportes","Quantos jogadores tem um time de polo aquático na água, contando o goleiro?","jogadores",7,""],["Esportes","Qual a distância oficial de uma maratona?","km",42.195,"Padronizada nas Olimpíadas de Londres, em 1908."],["Esportes","Qual o recorde mundial dos 100 metros rasos masculinos?","segundos",9.58,"Usain Bolt, em Berlim, 2009."],["Esportes","Qual o recorde mundial dos 200 metros rasos masculinos?","segundos",19.19,"Também de Usain Bolt."],["Esportes","Qual o recorde mundial dos 100 metros rasos femininos?","segundos",10.49,"Florence Griffith-Joyner, em 1988."],["Esportes","Qual o recorde mundial do salto em altura masculino?","metros",2.45,"Javier Sotomayor, em 1993."],["Esportes","Qual o recorde mundial do salto em distância masculino?","metros",8.95,"Mike Powell, em 1991."],["Esportes","Qual o recorde mundial do salto triplo masculino?","metros",18.29,"Jonathan Edwards, em 1995."],["Esportes","Quantas medalhas olímpicas Michael Phelps ganhou?","medalhas",28,"É o maior medalhista olímpico da história."],["Esportes","Quantas medalhas de ouro olímpicas Michael Phelps ganhou?","ouros",23,""],["Esportes","Quantas medalhas de ouro Michael Phelps ganhou em Pequim 2008?","ouros",8,"Um recorde em uma única edição."],["Esportes","Quantos títulos de Grand Slam em simples Roger Federer venceu?","títulos",20,""],["Esportes","Quantas vezes Rafael Nadal venceu Roland Garros?","títulos",14,""],["Esportes","Quantos títulos de Grand Slam em simples Serena Williams venceu?","títulos",23,""],["Esportes","Quantos títulos mundiais de Fórmula 1 Michael Schumacher conquistou?","títulos",7,""],["Esportes","Quantas voltas tem as 500 Milhas de Indianápolis?","voltas",200,""],["Esportes","Quantas etapas tem o Tour de France, normalmente?","etapas",21,""],["Esportes","Quantas Copas do Mundo a Alemanha venceu até 2022?","títulos",4,""],["Esportes","Quantas Copas do Mundo a Itália venceu até 2022?","títulos",4,""],["Esportes","Quantas Copas do Mundo a Argentina venceu até 2022?","títulos",3,""],["Esportes","Quantas seleções disputaram a Copa do Mundo de 2026?","seleções",48,"Foi a primeira Copa com 48 times."],["Esportes","Quantos países sediaram juntos a Copa do Mundo de 2026?","países",3,"Estados Unidos, Canadá e México."],["Esportes","Em que ano aconteceu a primeira Copa do Mundo?","ano",1930,"No Uruguai, que foi o campeão."],["Esportes","Quantos gols Miroslav Klose marcou em Copas, recorde até a Copa de 2022?","gols",16,""],["Esportes","Quantos gols Just Fontaine marcou na Copa de 1958, recorde numa só edição?","gols",13,""],["Esportes","Quantas Bolas de Ouro Lionel Messi ganhou até 2025?","prêmios",8,""],["Esportes","Quantas Champions League o Real Madrid tinha até 2024?","títulos",15,""],["Esportes","Quantos títulos da NBA Michael Jordan ganhou?","títulos",6,""],["Esportes","Quantos pontos Wilt Chamberlain fez em um único jogo da NBA?","pontos",100,"Em 1962. O recorde nunca foi batido."],["Esportes","Quantos times tem a NBA?","times",30,""],["Esportes","Quantos times tem a NFL?","times",32,""],["Esportes","Quantos minutos dura um jogo da NBA, no tempo regulamentar?","minutos",48,"Quatro quartos de 12 minutos."],["Esportes","Quantos minutos dura um jogo de basquete nas regras FIBA?","minutos",40,""],["Esportes","Quantos pontos vale um touchdown no futebol americano?","pontos",6,""],["Esportes","Quantas jardas tem um campo de futebol americano, sem as end zones?","jardas",100,""],["Esportes","Qual o peso máximo de uma bola de boliche?","libras",16,"Cerca de 7,26 kg."],["Esportes","Qual a pontuação máxima num jogo de boliche?","pontos",300,"São 12 strikes seguidos."],["Esportes","Qual a pontuação máxima com 3 dardos numa rodada de dardos?","pontos",180,"Três dardos no triplo 20."],["Esportes","Quantas casas tem um tabuleiro de xadrez?","casas",64,""],["Esportes","Quantas peças existem no tabuleiro de xadrez no começo da partida?","peças",32,"16 para cada jogador."],["Esportes","Quantas peças tem um jogo de dominó tradicional?","peças",28,""],["Esportes","Quantas bolas há na mesa no início de uma partida de snooker, contando a branca?","bolas",22,""],["Esportes","Qual a pontuação máxima de uma tacada contínua no snooker?","pontos",147,""],["Esportes","Quantos rounds tem uma luta de boxe profissional valendo título mundial?","rounds",12,""],["Esportes","Quantos minutos dura um round de boxe profissional masculino?","minutos",3,""],["Esportes","Qual o comprimento de uma piscina olímpica?","metros",50,""],["Esportes","Qual o peso do martelo no arremesso de martelo masculino?","kg",7.26,""],["Esportes","Quanto pesa o dardo masculino no atletismo?","gramas",800,""],["Esportes","Quantas provas tem o decatlo?","provas",10,""],["Esportes","Quantas provas tem o heptatlo?","provas",7,""],["Esportes","Quantos metros de natação tem o triatlo olímpico?","metros",1500,""],["Esportes","Quantos km de ciclismo tem uma prova de Ironman?","km",180,"Depois ainda vem uma maratona completa."],["Esportes","Quantos km de natação tem uma prova de Ironman?","km",3.8,""],["Esportes","Qual o diâmetro mínimo de uma bola de golfe?","mm",42.67,""],["Esportes","Qual o comprimento de uma quadra de tênis?","metros",23.77,""],["Esportes","Qual a altura da rede de tênis no centro da quadra?","cm",91.4,""],["Esportes","Qual foi a velocidade média de Usain Bolt no recorde dos 100 m?","km/h",37.6,""],["Esportes","Quantos jogadores tem um time de críquete?","jogadores",11,""],["Esportes","Quantos metros tem uma volta na pista oficial de atletismo?","metros",400,""],["Esportes","Quantos metros tem a prova olímpica com obstáculos e fosso d'água?","metros",3000,""],["Esportes","Quanto pesa, no máximo, uma bola de futebol oficial?","gramas",450,""],["Esportes","Qual a circunferência máxima de uma bola de futebol oficial?","cm",70,""],["Esportes","Quantos segundos um time da NBA tem para arremessar na posse de bola?","segundos",24,""],["Esportes","A que distância fica a linha de 3 pontos da NBA, no topo do garrafão?","metros",7.24,""],["Esportes","Quantas Olimpíadas de Verão os EUA sediaram até 2024?","edições",4,"Los Angeles sediará a quinta, em 2028."],["Esportes","Em que ano os Jogos Olímpicos voltam a Los Angeles?","ano",2028,""],["Esportes","Quantas horas durou a partida Isner x Mahut em Wimbledon 2010, a mais longa da história?","horas",11.08,"Foi disputada ao longo de três dias."],["Esportes","No último set de Isner x Mahut, quantos games Isner venceu?","games",70,"O set terminou 70 a 68."],["Esportes","Quantos aros tem o símbolo olímpico?","aros",5,""],["Esportes","Quantas horas dura a corrida de Le Mans?","horas",24,""],["Esportes","Quantas vezes Pelé foi campeão mundial com a seleção?","títulos",3,"1958, 1962 e 1970."],["Esportes","Quantas peças cada jogador tem no início do jogo de damas?","peças",12,""],["Esportes","Quantos pontos de cruzamento tem um tabuleiro de Go 19x19?","pontos",361,""],["Esportes","Quantos gomos tem a bola de futebol clássica, a de pentágonos e hexágonos?","gomos",32,"12 pentágonos e 20 hexágonos."],["Esportes","Quantos jogadores um time pode inscrever numa Copa do Mundo de 2026?","jogadores",26,""],["Esportes","Quantos jogos tem um time que chega à final da Copa do Mundo de 2026?","jogos",8,""],["Tecnologia","Em que ano foi lançado o primeiro iPhone?","ano",2007,""],["Tecnologia","Em que ano foi fundado o Google?","ano",1998,""],["Tecnologia","Em que ano foi fundada a Apple?","ano",1976,"Numa garagem na Califórnia."],["Tecnologia","Em que ano foi fundada a Microsoft?","ano",1975,""],["Tecnologia","Em que ano foi fundada a Amazon?","ano",1994,"Começou vendendo livros."],["Tecnologia","Em que ano o Facebook foi criado?","ano",2004,""],["Tecnologia","Em que ano o YouTube foi criado?","ano",2005,""],["Tecnologia","Quantos segundos dura o primeiro vídeo do YouTube, 'Me at the zoo'?","segundos",19,""],["Tecnologia","Em que ano o Twitter foi lançado?","ano",2006,""],["Tecnologia","Em que ano o Instagram foi lançado?","ano",2010,""],["Tecnologia","Em que ano o WhatsApp foi lançado?","ano",2009,""],["Tecnologia","Por quanto o Facebook comprou o WhatsApp, em 2014?","bilhões de dólares",19,""],["Tecnologia","Por quanto o Facebook comprou o Instagram, em 2012?","bilhões de dólares",1,""],["Tecnologia","Em que ano foi enviado o primeiro e-mail?","ano",1971,"Por Ray Tomlinson, que escolheu o @."],["Tecnologia","Em que ano Tim Berners-Lee propôs a World Wide Web?","ano",1989,""],["Tecnologia","Em que ano foi enviado o primeiro SMS?","ano",1992,"A mensagem dizia 'Merry Christmas'."],["Tecnologia","Quantos caracteres cabiam num SMS tradicional?","caracteres",160,""],["Tecnologia","Quantos caracteres cabiam num tuíte originalmente?","caracteres",140,""],["Tecnologia","Em que ano foi feita a primeira ligação de um celular?","ano",1973,""],["Tecnologia","Quanto pesava o primeiro celular comercial, o Motorola DynaTAC 8000X?","gramas",790,""],["Tecnologia","Em que ano foi lançado o primeiro Windows?","ano",1985,""],["Tecnologia","Em que ano foi lançado o primeiro Macintosh?","ano",1984,""],["Tecnologia","Quanto pesava o ENIAC, um dos primeiros computadores?","toneladas",27,""],["Tecnologia","Em que ano o ENIAC foi apresentado ao público?","ano",1946,""],["Tecnologia","Quantos bits tem um byte?","bits",8,""],["Tecnologia","Quantos megabytes tem um gigabyte, no sistema binário?","MB",1024,""],["Tecnologia","Quantos megabytes cabiam num disquete de 3,5 polegadas comum?","MB",1.44,""],["Tecnologia","Quantos minutos de música cabiam no CD padrão original?","minutos",74,"Dizem que a medida foi pensada para caber a 9ª de Beethoven."],["Tecnologia","Quantos gigabytes cabem num DVD de camada única?","GB",4.7,""],["Tecnologia","Quantos gigabytes cabem num Blu-ray de camada única?","GB",25,""],["Tecnologia","Em que ano foi lançado o primeiro iPod?","ano",2001,""],["Tecnologia","Quantas músicas o primeiro iPod prometia guardar?","músicas",1000,"O slogan era '1.000 músicas no seu bolso'."],["Tecnologia","Em que ano o primeiro PlayStation foi lançado no Japão?","ano",1994,""],["Tecnologia","Quantas unidades vendeu o PlayStation 2, segundo a Sony?","milhões",160,""],["Tecnologia","Em que ano foi lançado o Nintendo Switch?","ano",2017,""],["Tecnologia","Em que ano foi criado o Tetris?","ano",1984,"Na União Soviética, por Alexey Pajitnov."],["Tecnologia","Em que ano foi lançado Super Mario Bros.?","ano",1985,""],["Tecnologia","Em que ano foi lançado Pac-Man?","ano",1980,""],["Tecnologia","Em que ano saiu a versão completa de Minecraft?","ano",2011,""],["Tecnologia","Em que ano foram lançados os primeiros jogos de Pokémon, no Japão?","ano",1996,""],["Tecnologia","Quantos Pokémon tinha a primeira geração?","Pokémon",151,""],["Tecnologia","Em que ano foi lançado o ChatGPT?","ano",2022,""],["Tecnologia","Em que ano o computador Deep Blue venceu Garry Kasparov no xadrez?","ano",1997,""],["Tecnologia","Em que ano o AlphaGo venceu o campeão Lee Sedol no Go?","ano",2016,""],["Tecnologia","Em que ano foi lançado o primeiro celular com Android?","ano",2008,""],["Tecnologia","Em que ano a Wikipédia foi criada?","ano",2001,""],["Tecnologia","Em que ano a Netflix começou a oferecer streaming?","ano",2007,""],["Tecnologia","Em que ano a Netflix foi fundada?","ano",1997,"Começou alugando DVDs pelo correio."],["Tecnologia","Em que ano o Bitcoin foi criado?","ano",2009,""],["Tecnologia","Qual o número máximo de bitcoins que poderão existir?","milhões",21,""],["Tecnologia","Em que ano Graham Bell patenteou o telefone?","ano",1876,""],["Tecnologia","Em que ano os irmãos Lumière fizeram a primeira sessão pública de cinema?","ano",1895,""],["Tecnologia","Em que ano os irmãos Wright fizeram seu primeiro voo motorizado?","ano",1903,""],["Tecnologia","Quantos segundos durou o primeiro voo dos irmãos Wright?","segundos",12,""],["Tecnologia","Em que ano Marconi recebeu sua primeira patente do rádio?","ano",1896,""],["Tecnologia","Em que ano John Logie Baird fez a primeira demonstração pública de TV?","ano",1926,""],["Tecnologia","Em que ano um código de barras foi escaneado pela primeira vez num produto?","ano",1974,"Era um pacote de chicletes."],["Tecnologia","Em que ano foi inventado o QR Code?","ano",1994,"Por uma empresa japonesa de autopeças."],["Tecnologia","Em que ano foi lançado o IBM Simon, considerado o primeiro smartphone?","ano",1994,""],["Tecnologia","Em que ano o GPS ficou totalmente operacional?","ano",1995,""],["Tecnologia","Quantos satélites, no mínimo, o GPS precisa para calcular sua posição em 3D?","satélites",4,""],["Tecnologia","Quantas teclas tem um teclado padrão americano de tamanho completo?","teclas",104,""],["Tecnologia","Em que ano o mouse foi apresentado ao público por Douglas Engelbart?","ano",1968,""],["Tecnologia","Em que ano foi lançada a linguagem Python?","ano",1991,""],["Tecnologia","Em que ano foi criado o JavaScript?","ano",1995,"Foi feito em cerca de 10 dias."],["Tecnologia","Em que ano a Intel lançou o primeiro microprocessador, o 4004?","ano",1971,""],["Tecnologia","Quantos transistores tinha o Intel 4004?","transistores",2300,""],["Tecnologia","Em que ano foi lançado o Google Maps?","ano",2005,""],["Tecnologia","Em que ano foi fundado o Uber?","ano",2009,""],["Tecnologia","Em que ano foi lançado o primeiro Kindle?","ano",2007,""],["Tecnologia","Em que ano a Tesla lançou seu primeiro carro, o Roadster?","ano",2008,""],["Tecnologia","Em que ano Karl Benz patenteou o primeiro automóvel a gasolina?","ano",1886,""],["Tecnologia","Em que ano o Post-it chegou às lojas?","ano",1980,"A cola fraca foi um erro de laboratório."],["Tecnologia","Em que ano foi lançado o Orkut?","ano",2004,"Fez enorme sucesso no Brasil."],["Tecnologia","Em que ano a Apple lançou o iPad?","ano",2010,""],["Tecnologia","Em que ano foi lançado o Game Boy?","ano",1989,""],["Tecnologia","Em que ano foi lançado o primeiro Xbox?","ano",2001,""],["Tecnologia","Em que ano foi lançado o Atari 2600?","ano",1977,""],["Tecnologia","Quantos pixels tem uma tela Full HD?","milhões de pixels",2.07,"1920 x 1080 pixels."],["Tecnologia","Quantos pixels de largura tem uma imagem 4K UHD?","pixels",3840,""],["Tecnologia","Quantos endereços diferentes cabem no IPv4?","bilhões",4.29,""],["Cultura","Em que ano Leonardo da Vinci começou a pintar a Mona Lisa?","ano",1503,""],["Cultura","Qual a altura da pintura da Mona Lisa?","cm",77,"Ela é bem menor do que muita gente imagina."],["Cultura","Em que ano Van Gogh pintou 'A Noite Estrelada'?","ano",1889,""],["Cultura","Quantos quadros Van Gogh vendeu em vida, segundo a história mais conhecida?","quadros",1,"Ele pintou mais de 800."],["Cultura","Em que ano Michelangelo terminou de pintar o teto da Capela Sistina?","ano",1512,""],["Cultura","Qual a altura da estátua de Davi, de Michelangelo?","metros",5.17,""],["Cultura","Em que ano Picasso pintou 'Guernica'?","ano",1937,""],["Cultura","Quantas obras Picasso produziu ao longo da vida, aproximadamente?","obras",50000,""],["Cultura","Em que ano o Louvre foi aberto como museu?","ano",1793,""],["Cultura","Quantas sinfonias Beethoven compôs?","sinfonias",9,""],["Cultura","Quantas sinfonias numeradas Mozart compôs?","sinfonias",41,""],["Cultura","Quantas teclas tem um piano padrão?","teclas",88,"52 brancas e 36 pretas."],["Cultura","Quantas cordas tem um violão comum?","cordas",6,""],["Cultura","Quantas cordas tem um violino?","cordas",4,""],["Cultura","Quantas cordas tem uma harpa de concerto?","cordas",47,""],["Cultura","Quantas notas tem a escala cromática ocidental?","notas",12,""],["Cultura","Em que ano os Beatles lançaram seu primeiro álbum?","ano",1963,"'Please Please Me'."],["Cultura","Em que ano os Beatles se separaram?","ano",1970,""],["Cultura","Em que ano Michael Jackson lançou 'Thriller'?","ano",1982,"É o álbum mais vendido da história."],["Cultura","Quantos Grammys Michael Jackson ganhou numa única noite, em 1984?","Grammys",8,""],["Cultura","Em que ano morreu Elvis Presley?","ano",1977,""],["Cultura","Em que ano aconteceu o festival de Woodstock?","ano",1969,""],["Cultura","Em que ano morreu Freddie Mercury?","ano",1991,""],["Cultura","Quantos segundos dura 'Bohemian Rhapsody', do Queen?","segundos",355,"5 minutos e 55 segundos."],["Cultura","Em que ano estreou 'O Cantor de Jazz', o primeiro longa com falas sincronizadas?","ano",1927,""],["Cultura","Em que ano aconteceu a primeira cerimônia do Oscar?","ano",1929,"Durou cerca de 15 minutos."],["Cultura","Quantos Oscars o filme 'Titanic' ganhou?","Oscars",11,""],["Cultura","Quantos Oscars ganhou 'O Senhor dos Anéis: O Retorno do Rei'?","Oscars",11,"Venceu em todas as categorias em que concorreu."],["Cultura","Em que ano 'Titanic', de James Cameron, estreou nos cinemas?","ano",1997,""],["Cultura","Quantos minutos dura o filme 'Titanic'?","minutos",194,""],["Cultura","Em que ano estreou o primeiro 'Star Wars'?","ano",1977,""],["Cultura","Em que ano estreou 'Branca de Neve e os Sete Anões', o primeiro longa animado da Disney?","ano",1937,""],["Cultura","Em que ano estreou 'Toy Story', o primeiro longa feito todo em computador?","ano",1995,""],["Cultura","Em que ano estreou o primeiro filme de James Bond no cinema?","ano",1962,""],["Cultura","Em que ano estreou o primeiro filme de Harry Potter?","ano",2001,""],["Cultura","Em que ano foi publicado o primeiro livro de Harry Potter?","ano",1997,""],["Cultura","Em que ano estreou 'Avatar', de James Cameron?","ano",2009,""],["Cultura","Em que ano estreou a série 'Friends'?","ano",1994,""],["Cultura","Quantas temporadas tem 'Friends'?","temporadas",10,""],["Cultura","Quantas temporadas tem 'Game of Thrones'?","temporadas",8,""],["Cultura","Quantas temporadas tem 'Breaking Bad'?","temporadas",5,""],["Cultura","Em que ano estreou 'Os Simpsons' como série própria?","ano",1989,""],["Cultura","Em que ano foi criado o Mickey Mouse?","ano",1928,""],["Cultura","Em que ano foi publicada a primeira parte de 'Dom Quixote'?","ano",1605,""],["Cultura","Em que ano foi publicado 'Os Lusíadas', de Camões?","ano",1572,""],["Cultura","Quantos cantos tem 'Os Lusíadas'?","cantos",10,""],["Cultura","Em que ano George Orwell publicou '1984'?","ano",1949,""],["Cultura","Em que ano foi publicado 'O Pequeno Príncipe'?","ano",1943,""],["Cultura","Em que ano foi publicado 'Cem Anos de Solidão'?","ano",1967,""],["Cultura","Quantas peças Shakespeare escreveu, aproximadamente?","peças",37,""],["Cultura","Quantos sonetos de Shakespeare foram publicados?","sonetos",154,""],["Cultura","Em que ano foi publicado 'O Alquimista', de Paulo Coelho?","ano",1988,""],["Cultura","Em que ano José Saramago ganhou o Nobel de Literatura?","ano",1998,"É o único Nobel de Literatura em língua portuguesa."],["Cultura","Em que ano foram entregues os primeiros Prêmios Nobel?","ano",1901,""],["Cultura","Quantos livros tem a Bíblia protestante?","livros",66,""],["Cultura","Quantos livros tem a Bíblia católica?","livros",73,""],["Cultura","Quantos cantos tem a 'Odisseia', de Homero?","cantos",24,""],["Cultura","Quantos círculos tem o Inferno, na 'Divina Comédia' de Dante?","círculos",9,""],["Cultura","Quantas cartas tem um baralho comum, sem os curingas?","cartas",52,""],["Cultura","Quantas cartas tem um baralho de tarô completo?","cartas",78,""],["Cultura","Quantas combinações possíveis tem um cubo mágico 3x3?","quintilhões",43,""],["Cultura","Em que ano o cubo mágico foi inventado?","ano",1974,"Pelo húngaro Ernő Rubik."],["Cultura","Quantas casas tem o tabuleiro do Monopoly (Banco Imobiliário)?","casas",40,""],["Cultura","Qual a soma de todas as faces de um dado comum?","pontos",21,""],["Cultura","Quantas letras tem o alfabeto português?","letras",26,""],["Cultura","Quantas letras tem o alfabeto grego?","letras",24,""],["Cultura","Quantos caracteres básicos tem o silabário japonês hiragana?","caracteres",46,""],["Cultura","Quantos idiomas existem no mundo, aproximadamente?","idiomas",7100,""],["Cultura","Em que ano o Esperanto foi criado?","ano",1887,""],["Cultura","Quantos degraus tem a Torre Eiffel até o topo?","degraus",1665,""],["Cultura","Quantos anos levou a construção do Taj Mahal, aproximadamente?","anos",22,""],["Cultura","Quantas línguas oficiais tem a ONU?","línguas",6,""],["Cultura","Quantas estrelas tem a bandeira dos EUA?","estrelas",50,""],["Cultura","Quantas listras tem a bandeira dos EUA?","listras",13,"Uma para cada uma das 13 colônias originais."],["Cultura","Quantas estrelas tem a bandeira da União Europeia?","estrelas",12,""],["Cultura","Quantas estrelas tem a bandeira da China?","estrelas",5,""],["Cultura","Quantas estrelas tem a bandeira da Austrália?","estrelas",6,""],["Cultura","Quantos raios tem o sol da bandeira da Argentina?","raios",32,""],["Cultura","Quantas letras tem 'pneumoultramicroscopicossilicovulcanoconiótico', a maior palavra do português?","letras",46,""],["Cultura","Quantas letras tem 'anticonstitucionalissimamente'?","letras",29,""],["Cultura","Quantas letras tem 'paralelepípedo'?","letras",14,""],["Cultura","Em quantos dias Phileas Fogg dá a volta ao mundo no livro de Júlio Verne?","dias",80,""],["Cultura","Quantas léguas há no título do livro de Júlio Verne sobre o Náutilus?","léguas",20000,""],["Cultura","Quantos dálmatas aparecem no título do clássico da Disney?","dálmatas",101,""],["Cultura","Quantas noites há no título da coletânea árabe de contos com Sherazade?","noites",1001,""],["Cultura","Qual o número da casa de Sherlock Holmes na Baker Street?","número",221,"O endereço completo é 221B."],["Cultura","Quantos anos tem Julieta em 'Romeu e Julieta'?","anos",13,""],["Cultura","Quantos anos dorme a Bela Adormecida, na versão de Perrault?","anos",100,""],["Cultura","Quantos anos Rip Van Winkle dorme no conto de Washington Irving?","anos",20,""],["Cultura","Quantos signos tem o zodíaco ocidental?","signos",12,""],["Cultura","Quantas eram as Maravilhas do Mundo Antigo?","maravilhas",7,""],["Cultura","Quantos pontos formam cada célula do sistema Braille?","pontos",6,""],["Cultura","Em que ano Louis Braille criou seu sistema de leitura?","ano",1824,"Ele tinha só 15 anos."],["Cultura","Quantos números tem uma roleta europeia, contando o zero?","números",37,""],["Cultura","Qual a soma de todos os números de uma roleta, de 0 a 36?","soma",666,""],["Cultura","Quantos quadradinhos tem um Sudoku padrão?","quadradinhos",81,""],["Cultura","Quantas peças de letras tem um jogo de Scrabble em inglês?","peças",100,""],["Cultura","Quantos jurados formam o conselho de sentença no júri brasileiro?","jurados",7,""],["Cultura","Quantos jurados tem um júri tradicional nos EUA?","jurados",12,""],["Cultura","Quantos cardeais podem votar num conclave, no máximo pela regra?","cardeais",120,""],["Cultura","Quantos dias tem um ano no calendário islâmico, aproximadamente?","dias",354,"Por isso o Ramadã muda de data todo ano."],["Cultura","Quantos anos dura o ciclo do calendário maia conhecido como Roda Calendárica?","anos",52,""],["Cultura","Quantos lados tem uma placa de PARE?","lados",8,""],["Cultura","Em que ano o Super Bowl foi disputado pela primeira vez?","ano",1967,""],["Cultura","Em que ano estreou 'O Rei Leão' original da Disney?","ano",1994,""],["Cultura","Em que ano estreou 'Jurassic Park'?","ano",1993,""],["Cultura","Em que ano estreou 'E.T. - O Extraterrestre'?","ano",1982,""],["Cultura","Em que ano estreou 'De Volta para o Futuro'?","ano",1985,""],["Cultura","Em 'De Volta para o Futuro', a que velocidade o DeLorean precisa chegar para viajar no tempo?","milhas por hora",88,""],["Cultura","Em 'De Volta para o Futuro', quantos gigawatts o DeLorean precisa?","gigawatts",1.21,""],["Cultura","Em que ano estreou 'Matrix'?","ano",1999,""],["Cultura","Em que ano estreou 'O Poderoso Chefão'?","ano",1972,""],["Comida","Quantas calorias tem uma colher de sopa de azeite, aproximadamente?","kcal",119,""],["Comida","Quantos miligramas de cafeína tem uma xícara de café coado de 240 ml, em média?","mg",95,""],["Comida","Quantas calorias tem uma banana média?","kcal",105,""],["Comida","Quantos gramas de proteína tem um ovo grande?","gramas",6,""],["Comida","Quantas calorias tem um ovo grande, aproximadamente?","kcal",72,""],["Comida","Que porcentagem de uma melancia é água?","%",92,""],["Comida","Que porcentagem de um pepino é água?","%",96,""],["Comida","Quantas sementes tem um morango, em média?","sementes",200,"E as sementes ficam do lado de fora."],["Comida","A quantos graus a água ferve no topo do Everest, aproximadamente?","°C",70,"Por isso é difícil cozinhar lá em cima."],["Comida","Quantas unidades Scoville tem a Pepper X, reconhecida em 2023 como a pimenta mais ardida?","SHU",2693000,""],["Comida","Em que ano foi criada a pizza Margherita, segundo a tradição?","ano",1889,"Em homenagem à rainha Margherita, da Itália."],["Comida","Em que ano o Nescafé, o primeiro café solúvel da Nestlé, foi lançado?","ano",1938,"Foi desenvolvido a pedido do governo brasileiro."],["Comida","Em que ano a Nutella foi lançada?","ano",1964,""],["Comida","Quantas variedades de batata existem, aproximadamente?","variedades",4000,"A maioria vem dos Andes."],["Comida","Quantas variedades de maçã existem, aproximadamente?","variedades",7500,""],["Comida","Quantos litros de leite são necessários para fazer 1 kg de queijo parmesão?","litros",16,""],["Comida","Quantos quilos de uva são necessários para uma garrafa de vinho de 750 ml?","kg",1.2,""],["Comida","Quantas taças de 150 ml cabem numa garrafa de vinho de 750 ml?","taças",5,""],["Comida","Quantos mililitros tem uma lata de refrigerante padrão no Brasil?","ml",350,""],["Comida","Quantos mililitros tem uma cerveja 'long neck'?","ml",355,""],["Comida","Quantas fatias tem uma pizza grande tradicional no Brasil?","fatias",8,""],["Comida","Quantos sabores básicos o paladar humano reconhece, contando o umami?","sabores",5,""],["Comida","Em que ano o sabor umami foi identificado por um cientista japonês?","ano",1908,"Por Kikunae Ikeda, estudando um caldo de algas."],["Comida","Quantas calorias tem um pão francês de 50 g, aproximadamente?","kcal",150,""],["Comida","Quantas calorias tem 100 g de arroz branco cozido, segundo a tabela TACO?","kcal",128,""],["Comida","Quantas calorias tem 100 g de feijão carioca cozido, segundo a tabela TACO?","kcal",76,""],["Comida","Quantas calorias tem 100 g de chocolate ao leite, aproximadamente?","kcal",540,""],["Comida","Quantos gramas de açúcar cabem numa colher de chá rasa?","gramas",4,""],["Comida","Quantos gramas de farinha de trigo cabem numa xícara, aproximadamente?","gramas",120,""],["Comida","Qual a temperatura interna recomendada para o frango ficar seguro para comer?","°C",74,""],["Comida","Qual a temperatura de um forno médio, em geral?","°C",180,""],["Comida","Quantos ingredientes leva a receita básica do pão francês?","ingredientes",4,"Farinha, água, sal e fermento."],["Comida","Quantos gramas tem um tablete de manteiga padrão no Brasil?","gramas",200,""],["Comida","Quantas xícaras de café por dia são consideradas seguras para adultos saudáveis, segundo a FDA, no máximo?","xícaras",4,"Cerca de 400 mg de cafeína."],["Comida","Quantos litros de seiva de bordo são necessários para fazer 1 litro de xarope de bordo?","litros",40,""],["Comida","Quantas flores de açafrão são necessárias para produzir 1 grama do tempero?","flores",150,"Por isso é o tempero mais caro do mundo."],["Comida","Quantos ovos uma galinha poedeira bota por ano, aproximadamente?","ovos",300,""],["Comida","Que porcentagem do leite de vaca é água?","%",87,""],["Comida","Por quantos meses, no mínimo, o queijo Parmigiano Reggiano precisa maturar?","meses",12,""],["Comida","Em que ano o sanduíche ganhou o nome do Conde de Sandwich, segundo a história?","ano",1762,""],["Matemática","Quanto é 12 x 12?","",144,""],["Matemática","Quanto é 2 elevado a 10?","",1024,""],["Matemática","Quanto é 2 elevado a 16?","",65536,""],["Matemática","Qual a raiz quadrada de 625?","",25,""],["Matemática","Qual a raiz quadrada de 2, com três casas decimais?","",1.414,""],["Matemática","Qual o valor de pi com cinco casas decimais?","",3.14159,""],["Matemática","Qual o valor do número de Euler (e), com três casas decimais?","",2.718,""],["Matemática","Qual o valor da razão áurea, com três casas decimais?","",1.618,""],["Matemática","Quantos graus tem a soma dos ângulos internos de um triângulo?","graus",180,""],["Matemática","Quantos graus tem a soma dos ângulos internos de um hexágono?","graus",720,""],["Matemática","Quantos graus mede cada ângulo interno de um pentágono regular?","graus",108,""],["Matemática","Quantas diagonais tem um hexágono?","diagonais",9,""],["Matemática","Quantas diagonais tem um decágono?","diagonais",35,""],["Matemática","Quantas faces tem um dodecaedro?","faces",12,""],["Matemática","Quantas faces tem um icosaedro?","faces",20,""],["Matemática","Quantas arestas tem um cubo?","arestas",12,""],["Matemática","Quantos sólidos de Platão existem?","sólidos",5,""],["Matemática","Quantos números primos existem entre 1 e 100?","primos",25,""],["Matemática","Qual é o 10º número primo?","",29,""],["Matemática","Qual é o 10º número da sequência de Fibonacci, começando por 1, 1?","",55,""],["Matemática","Qual é o 20º número da sequência de Fibonacci, começando por 1, 1?","",6765,""],["Matemática","Quanto é 5 fatorial (5!)?","",120,""],["Matemática","Quanto é 10 fatorial (10!)?","",3628800,""],["Matemática","Quantas combinações diferentes de 6 números existem na Mega-Sena?","combinações",50063860,""],["Matemática","Quantos números tem o volante da Mega-Sena?","números",60,""],["Matemática","Quantos zeros tem um bilhão?","zeros",9,""],["Matemática","Quantos zeros tem um trilhão?","zeros",12,""],["Matemática","Quantos zeros tem um googol?","zeros",100,"O nome inspirou o do Google."],["Matemática","Quanto é 15% de 240?","",36,""],["Matemática","Quanto é 7 x 8 x 9?","",504,""],["Matemática","Quanto é 999 x 9?","",8991,""],["Matemática","Quanto dá a soma de todos os números de 1 a 100?","",5050,"Gauss teria resolvido isso de cabeça ainda criança."],["Matemática","Quantos quadrados, de todos os tamanhos, existem num tabuleiro de xadrez?","quadrados",204,""],["Matemática","Se 10 pessoas apertarem a mão de todas as outras uma vez, quantos apertos de mão acontecem?","apertos",45,""],["Matemática","Quantos números de três algarismos existem?","números",900,""],["Matemática","Quanto é 2 elevado a 20?","",1048576,""],["Matemática","Quantas pessoas precisam estar numa sala para a chance de duas fazerem aniversário no mesmo dia passar de 50%?","pessoas",23,"É o famoso paradoxo do aniversário."],["Matemática","Quanto vale o número romano MCMXCIV?","",1994,""],["Matemática","Quanto vale o número romano MMXXVI?","",2026,""],["Matemática","Quanto vale o número romano CDXLIV?","",444,""],["Matemática","Quanto vale o número romano DCCCLXXXVIII?","",888,""],["Matemática","Qual o maior número que se escreve com algarismos romanos comuns, sem traços?","",3999,"MMMCMXCIX."],["Matemática","Qual a área de um círculo de raio 10?","unidades²",314.159,""],["Matemática","Qual o comprimento de uma circunferência de raio 1?","",6.283,""],["Matemática","Quanto é 13 ao quadrado?","",169,""],["Matemática","Quanto é 25 ao cubo?","",15625,""],["Matemática","Quanto é 3 elevado a 10?","",59049,""],["Matemática","Quantos números perfeitos existem abaixo de 10.000?","números",4,"6, 28, 496 e 8.128."],["Matemática","Quanto é 37 x 3?","",111,""],["Matemática","Quanto é 11 x 11 x 11?","",1331,""],["Matemática","Quantos resultados diferentes existem ao lançar dois dados e somar as faces?","resultados",11,"Do 2 ao 12."],["Matemática","De quantas formas diferentes 5 pessoas podem se sentar em fila?","formas",120,""],["Matemática","Quantos lados tem um icoságono?","lados",20,""],["Matemática","Quanto é 1.000 dividido por 8?","",125,""],["Matemática","Quantos graus tem um ângulo raso?","graus",180,""],["Matemática","Quantos vértices tem um octaedro?","vértices",6,""],["Matemática","Qual o menor número primo de três algarismos?","",101,""],["Construções","Qual a altura do Burj Khalifa, em Dubai?","metros",828,"É o prédio mais alto do mundo."],["Construções","Quantos andares tem o Burj Khalifa?","andares",163,""],["Construções","Qual a altura da Torre Eiffel, contando as antenas?","metros",330,"Ela cresce até 15 cm no verão por causa da dilatação do metal."],["Construções","Qual a altura do Empire State Building até a ponta da antena?","metros",443,""],["Construções","Quantos andares tem o Empire State Building?","andares",102,""],["Construções","Em que ano foi inaugurado o Empire State Building?","ano",1931,"Foi construído em pouco mais de um ano."],["Construções","Qual a altura do One World Trade Center, em Nova York?","metros",541,"São 1.776 pés, em referência ao ano da independência."],["Construções","Qual a altura da Estátua da Liberdade, do chão à ponta da tocha?","metros",93,""],["Construções","Qual a altura da torre do Big Ben?","metros",96,""],["Construções","Qual a altura da Torre de Pisa, aproximadamente?","metros",56,""],["Construções","Qual a inclinação atual da Torre de Pisa?","graus",3.97,"Já chegou a 5,5 graus antes da reforma."],["Construções","Qual a altura da Shanghai Tower?","metros",632,""],["Construções","Qual a altura da Tokyo Skytree?","metros",634,"É a torre mais alta do mundo."],["Construções","Qual a altura da CN Tower, em Toronto?","metros",553,""],["Construções","Qual a altura das Torres Petronas, na Malásia?","metros",452,""],["Construções","Qual a altura do Taipei 101?","metros",508,""],["Construções","Qual a altura do Arco do Triunfo, em Paris?","metros",50,""],["Construções","Qual a altura da Basílica de São Pedro, até o topo da cruz?","metros",136.6,""],["Construções","Qual a altura das torres da Ponte Golden Gate?","metros",227,""],["Construções","Qual o comprimento do vão principal da Ponte Golden Gate?","metros",1280,""],["Construções","Qual o comprimento da Ponte Hong Kong-Zhuhai-Macau?","km",55,""],["Construções","Qual o comprimento do Eurotúnel, sob o Canal da Mancha?","km",50.45,""],["Construções","Qual o comprimento do Túnel de Base de São Gotardo, o túnel ferroviário mais longo do mundo?","km",57.1,""],["Construções","Qual a altura da barragem das Três Gargantas, na China?","metros",181,""],["Construções","Quantas pessoas cabem no Estádio Narendra Modi, na Índia, o maior do mundo?","lugares",132000,""],["Construções","Qual a altura da Estátua da Unidade, na Índia, a mais alta do mundo?","metros",182,"O dobro da Estátua da Liberdade."],["Construções","Qual a altura do Buda do Templo da Primavera, na China, contando o trono de lótus?","metros",128,""],["Construções","Qual será a altura da Sagrada Família com a torre de Jesus Cristo completa?","metros",172.5,"Gaudí quis que ela ficasse um pouco abaixo do morro de Montjuïc."],["Construções","Qual a altura do Space Needle, em Seattle?","metros",184,""],["Construções","Qual a altura do Atomium, em Bruxelas?","metros",102,""],["Construções","Qual a altura da London Eye?","metros",135,""],["Construções","Qual a altura da roda-gigante Ain Dubai, a maior do mundo?","metros",250,""],["Construções","Qual o recorde de velocidade de um trem, feito por um maglev japonês em 2015?","km/h",603,""],["Construções","Qual o recorde de velocidade de um trem sobre trilhos convencionais, feito pelo TGV em 2007?","km/h",574.8,""],["Construções","Qual a envergadura do Airbus A380?","metros",79.8,""],["Construções","Quantos passageiros o Airbus A380 pode levar, no máximo certificado?","passageiros",853,""],["Construções","Qual era a velocidade de cruzeiro do Concorde?","km/h",2179,"Mais que o dobro da velocidade do som."],["Construções","Quantas horas o Concorde levava de Londres a Nova York, aproximadamente?","horas",3.5,""],["Construções","Qual o comprimento do Icon of the Seas, um dos maiores navios de cruzeiro do mundo?","metros",365,""],["Construções","Qual o comprimento do porta-aviões USS Gerald R. Ford?","metros",337,""],["Construções","Qual a altitude de cruzeiro típica de um avião comercial?","metros",11000,""],["Construções","Qual a velocidade de cruzeiro típica de um avião comercial a jato?","km/h",900,""],["Construções","Qual o recorde de velocidade em terra de um carro, feito pelo Thrust SSC em 1997?","km/h",1228,"Foi o primeiro carro a quebrar a barreira do som."],["Construções","Qual velocidade o Bugatti Chiron Super Sport 300+ atingiu no recorde de 2019?","km/h",490.48,""],["Construções","Quantos km tem a Rodovia Pan-Americana, aproximadamente?","km",30000,"Vai do Alasca à Patagônia, com uma interrupção no Panamá."],["Construções","Quantos km de linhas tem o metrô de Londres?","km",402,""],["Construções","Em que ano foi inaugurado o metrô de Londres, o primeiro do mundo?","ano",1863,""],["Construções","Quantas estações tem o metrô de Nova York?","estações",472,""],["Construções","Qual a altura das torres do Congresso Nacional, em Brasília?","metros",100,""],["Construções","Qual a altura do Gateway Arch, em St. Louis?","metros",192,""],["Construções","Qual a altura de cada rosto esculpido no Monte Rushmore?","metros",18,""],["Construções","Quantos presidentes estão esculpidos no Monte Rushmore?","presidentes",4,""],["Construções","Qual a altura da Esfinge de Gizé?","metros",20,""],["Construções","Qual o comprimento da Esfinge de Gizé?","metros",73,""],["Construções","Quantas lâmpadas fazem a Torre Eiffel cintilar à noite?","lâmpadas",20000,""],["Construções","Quantas toneladas de ferro tem a estrutura da Torre Eiffel?","toneladas",7300,""],["Construções","Quantos rebites tem a Torre Eiffel?","milhões",2.5,""],["Construções","Qual a altura do Lakhta Center, o prédio mais alto da Europa?","metros",462,""],["Construções","Qual a profundidade máxima do Eurotúnel abaixo do nível do mar?","metros",75,""],["Construções","Qual a altura do Cristo Rei de Lisboa (Almada), contando o pedestal?","metros",110,""],["Construções","Quantos anos levou a construção do Burj Khalifa, aproximadamente?","anos",6,"De 2004 a 2010."],["Construções","Quantos elevadores tem o Burj Khalifa?","elevadores",57,""],["Construções","Quantos contêineres padrão cabem nos maiores navios cargueiros do mundo?","mil contêineres",24,""],["Cotidiano","Quantos dias tem um ano bissexto?","dias",366,""],["Cotidiano","Quantos dígitos tem um número de celular no Brasil, sem o DDD?","dígitos",9,""],["Cotidiano","Quantos dígitos tem um cartão de crédito comum?","dígitos",16,""],["Cotidiano","Quantos dias leva, em média, para formar um hábito, segundo um estudo da University College London?","dias",66,""],["Cotidiano","Por quantos anos vale a CNH de quem tem menos de 50 anos?","anos",10,""],["Cotidiano","Quantos dias de férias por ano a CLT garante?","dias",30,""],["Cotidiano","Quantas teclas numéricas tem um telefone comum?","teclas",10,""],["Cotidiano","Quantos fusos horários tem a França, contando seus territórios?","fusos",12,"É o país com mais fusos horários do mundo."],["Cotidiano","Quantos passos por dia são recomendados como meta popular de saúde?","passos",10000,"A meta nasceu de uma campanha japonesa dos anos 1960."],["Cotidiano","Quantos km uma pessoa caminha numa hora, em ritmo normal?","km",5,""],["Cotidiano","Quantas folhas tem uma resma de papel A4?","folhas",500,""],["Cotidiano","Quantos milímetros de largura tem uma folha A4?","mm",210,"E 297 mm de altura."],["Cotidiano","Quantos milímetros de altura tem uma folha A4?","mm",297,""],["Cotidiano","Quantos fios tem um cabo de rede (RJ45) comum?","fios",8,""],["Cotidiano","Quantas cores tem um cubo mágico tradicional?","cores",6,""],["Cotidiano","Qual a voltagem da tomada mais comum em São Paulo?","volts",127,""],["Cotidiano","Quantos pinos tem a tomada padrão brasileira de 20 A?","pinos",3,""]];
+const QUESTIONS = RAW_QUESTIONS.map(([c, q, unit, answer, fact], id) => ({ id, c, q, unit, answer, fact }));
+
+const CAT_ICON = {
+  'Geografia': '🌍', 'Brasil': '🌴', 'Ciência': '🔬', 'Medidas': '📏', 'Espaço': '🚀', 'Corpo humano': '🫀',
+  'Animais': '🐾', 'Natureza': '🌿', 'História': '📜', 'Esportes': '⚽', 'Tecnologia': '💻', 'Cultura': '🎭',
+  'Comida': '🍕', 'Cotidiano': '🏠', 'Matemática': '➗', 'Construções': '🏗️',
+};
+
+const shuffle = a => {
+  a = [...a];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+/* ENGINE START */
+// Lógica da sala (roda só no navegador de quem criou a sala).
+function createEngine(QUESTIONS, deliver, pickQueue) {
+  const MAX_PLAYERS = 12;
+  let room = null;
+
+  const clamp = (n, lo, hi, d) => (Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : d);
+  const cleanName = s => String(s || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+
+  function stateFor(pid) {
+    const me = room.players.get(pid);
+    const st = {
+      type: 'state',
+      code: room.code,
+      you: pid,
+      hostId: room.hostId,
+      phase: room.phase,
+      round: room.round,
+      totalRounds: room.totalRounds,
+      seconds: room.seconds,
+      remaining: room.phase === 'guessing' ? Math.max(0, room.deadline - Date.now()) : 0,
+      players: [...room.players.values()].map(p => ({
+        id: p.id, name: p.name, score: p.score, connected: p.connected, hasGuessed: p.guess !== null,
+      })),
+      myGuess: me ? me.guess : null,
+    };
+    if (room.question && (room.phase === 'guessing' || room.phase === 'reveal')) {
+      st.question = { text: room.question.q, unit: room.question.unit, cat: room.question.c };
+    }
+    if (room.phase === 'reveal') st.reveal = room.reveal;
+    return st;
+  }
+  function broadcast() {
+    for (const p of room.players.values()) if (p.connected) deliver(p.id, stateFor(p.id));
+  }
+
+  function startRound() {
+    room.round++;
+    room.question = room.queue[room.round - 1];
+    room.phase = 'guessing';
+    room.reveal = null;
+    for (const p of room.players.values()) p.guess = null;
+    room.deadline = Date.now() + room.seconds * 1000;
+    clearTimeout(room.timer);
+    room.timer = setTimeout(endRound, room.seconds * 1000 + 200);
+    broadcast();
+  }
+
+  // Ganha quem chegou mais perto SEM PASSAR. Se todo mundo passou, ganha quem passou menos.
+  function endRound() {
+    if (room.phase !== 'guessing') return;
+    clearTimeout(room.timer);
+    const ans = room.question.answer;
+    const all = [...room.players.values()];
+    const guessed = all.filter(p => p.guess !== null);
+    const under = guessed.filter(p => p.guess <= ans).sort((a, b) => b.guess - a.guess);
+    const over = guessed.filter(p => p.guess > ans).sort((a, b) => a.guess - b.guess);
+    const ordered = [...under, ...over];
+    const top = ordered[0];
+    const winners = top ? ordered.filter(p => p.guess === top.guess) : [];
+    winners.forEach(p => p.score++);
+    const winnerIds = new Set(winners.map(p => p.id));
+    room.reveal = {
+      answer: ans,
+      unit: room.question.unit,
+      fact: room.question.fact || '',
+      allOver: under.length === 0 && over.length > 0,
+      results: [
+        ...ordered.map(p => ({
+          id: p.id, name: p.name, guess: p.guess, diff: p.guess - ans,
+          over: p.guess > ans, winner: winnerIds.has(p.id),
+        })),
+        ...all.filter(p => p.guess === null).map(p => ({
+          id: p.id, name: p.name, guess: null, diff: null, over: false, winner: false,
+        })),
+      ],
+      isLast: room.round >= room.totalRounds,
+    };
+    room.phase = 'reveal';
+    broadcast();
+  }
+
+  function checkAllGuessed() {
+    const active = [...room.players.values()].filter(p => p.connected);
+    if (active.length > 0 && active.every(p => p.guess !== null)) endRound();
+  }
+
+  function uniqueName(name) {
+    const taken = new Set([...room.players.values()].map(p => p.name.toLowerCase()));
+    let n = name, i = 2;
+    while (taken.has(n.toLowerCase())) n = `${name} ${i++}`;
+    return n;
+  }
+
+  return {
+    create(code, token, name) {
+      room = {
+        code, hostId: token, players: new Map(), phase: 'lobby', round: 0, totalRounds: 10,
+        seconds: 30, queue: [], question: null, reveal: null, deadline: 0, timer: null,
+      };
+      room.players.set(token, { id: token, name: cleanName(name) || 'Anfitrião', score: 0, guess: null, connected: true });
+      broadcast();
+    },
+    join(token, name) {
+      if (!room) return { error: 'Sala não encontrada.', fatal: true };
+      let p = room.players.get(token);
+      if (!p) {
+        const n = cleanName(name);
+        if (!n) return { error: 'Digite seu nome.' };
+        if (room.players.size >= MAX_PLAYERS) return { error: 'Sala cheia.', fatal: true };
+        p = { id: token, name: uniqueName(n), score: 0, guess: null, connected: true };
+        room.players.set(token, p);
+      }
+      p.connected = true;
+      broadcast();
+      return { ok: true };
+    },
+    leave(token) {
+      if (!room) return;
+      const p = room.players.get(token);
+      if (!p || !p.connected) return;
+      p.connected = false;
+      broadcast();
+      if (room.phase === 'guessing') checkAllGuessed();
+    },
+    act(m, pid) {
+      if (!room || !m) return;
+      const p = room.players.get(pid);
+      if (!p) return;
+      const isHost = room.hostId === pid;
+
+      if (m.type === 'start' && isHost && room.phase === 'lobby') {
+        room.totalRounds = clamp(Number(m.rounds), 3, Math.min(30, QUESTIONS.length), 10);
+        room.seconds = clamp(Number(m.seconds), 10, 90, 30);
+        room.queue = pickQueue(room.totalRounds);
+        room.round = 0;
+        for (const q of room.players.values()) q.score = 0;
+        return startRound();
+      }
+      if (m.type === 'guess' && room.phase === 'guessing') {
+        const v = Number(m.value);
+        if (!Number.isFinite(v) || Math.abs(v) > 1e15) return deliver(pid, { type: 'error', message: 'Número inválido.' });
+        p.guess = v;
+        broadcast();
+        return checkAllGuessed();
+      }
+      if (m.type === 'next' && isHost && room.phase === 'reveal') {
+        if (room.round >= room.totalRounds) { room.phase = 'final'; return broadcast(); }
+        return startRound();
+      }
+      if (m.type === 'again' && isHost && room.phase === 'final') {
+        room.phase = 'lobby';
+        room.round = 0;
+        room.question = null;
+        room.reveal = null;
+        for (const q of room.players.values()) { q.score = 0; q.guess = null; }
+        return broadcast();
+      }
+    },
+  };
+}
+/* ENGINE END */
+
+/* ---------- utilidades e estado do cliente ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 5 });
+const PREFIX = 'limite-v1-';
+
+// Identidade e sala ficam por ABA (sessionStorage): duas abas do mesmo navegador são dois jogadores diferentes.
+// Só o apelido e o histórico de perguntas usadas são lembrados entre abas.
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+// Escolhe perguntas que este anfitrião ainda não usou; quando todas já saíram, recomeça o ciclo.
+// Também evita duas perguntas seguidas da mesma categoria.
+const USED_KEY = 'limite-used-v2';
+function pickQueue(n) {
+  let used = [];
+  try { used = JSON.parse(ls.get(USED_KEY) || '[]'); } catch {}
+  if (!Array.isArray(used)) used = [];
+  let usedSet = new Set(used);
+  let pool = QUESTIONS.filter(q => !usedSet.has(q.id));
+  if (pool.length < n) { used = []; usedSet = new Set(); pool = [...QUESTIONS]; }
+  pool = shuffle(pool);
+  const out = [];
+  while (out.length < n && pool.length) {
+    const last = out.length ? out[out.length - 1].c : null;
+    let i = pool.findIndex(q => q.c !== last);
+    if (i < 0) i = 0;
+    out.push(pool.splice(i, 1)[0]);
+  }
+  used.push(...out.map(q => q.id));
+  ls.set(USED_KEY, JSON.stringify(used));
+  return out;
+}
+
+let token = ss.get('ca_token');
+if (!token) {
+  token = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now());
+  ss.set('ca_token', token);
+}
+let session = null;
+try { session = JSON.parse(ss.get('ca_session') || 'null'); } catch {}
+// Se o anfitrião recarregar a página, a sala se perde (ela vive no navegador dele).
+if (session && session.host) { session = null; ss.del('ca_session'); }
+
+let S = null;                      // último estado recebido
+let receivedAt = 0;
+let engine = null;                 // só existe no anfitrião
+let isHost = false;
+let peer = null;
+let hostConn = null;               // convidado -> anfitrião
+const conns = new Map();           // anfitrião: token -> conexão
+let guestCode = '', guestName = '', retries = 0, retryTimer = null, joinTimer = null, everConnected = false;
+let creating = false;
+let prevIds = new Set();           // quem já estava na sala (para avisar "fulano entrou")
+let renderedIds = new Set();       // quem já apareceu na tela (para animar só os novos)
+let selRounds = 10, selSecs = 30;  // configuração escolhida pelo anfitrião no lobby
+
+// estado da tela inicial
+const prefill = (new URLSearchParams(location.search).get('sala') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+let homeMode = prefill ? 'code' : 'menu';   // 'menu' | 'code'
+let nameVal = (session && session.name) || ls.get('ca_name') || '';
+let codeVal = prefill;
+let codeState = 'idle';                     // 'idle' | 'joining' | 'error'
+let codeMsg = '';
+
+function setSession(s) {
+  session = s;
+  if (s) { ss.set('ca_session', JSON.stringify(s)); if (s.name) ls.set('ca_name', s.name); }
+  else ss.del('ca_session');
+}
+function toast(msg, kind) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = 'toast ' + (kind || ''); t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 3000);
+}
+function showStatus(on, msg) {
+  const el = $('#status');
+  if (msg) el.textContent = msg;
+  el.style.display = on ? 'block' : 'none';
+}
+
+/* ---------- efeitos: entrada na sala e confete ---------- */
+function showSplash(title, code) {
+  const el = $('#splash');
+  el.innerHTML = `<div class="sp-in"><div class="sp-t">${esc(title)}</div>
+    <div class="sp-code">${[...code].map((c, i) => `<span style="animation-delay:${i * 90}ms">${esc(c)}</span>`).join('')}</div>
+    <div class="sp-line"></div></div>`;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+  clearTimeout(showSplash.t); showSplash.t = setTimeout(() => el.classList.remove('show'), 1700);
+}
+function burst(count = 46) {
+  const box = document.createElement('div');
+  box.className = 'confetti';
+  const cols = ['#c8ff2e', '#ff4d5e', '#4de1ff', '#ffffff', '#b58cff', '#ffd23f'];
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('i');
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = cols[i % cols.length];
+    p.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+    p.style.animationDelay = Math.random() * .6 + 's';
+    box.appendChild(p);
+  }
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 5200);
+}
+
+function resetToHome(msg) {
+  const wasJoining = !everConnected && !isHost && !!guestCode && !!msg;
+  clearTimeout(retryTimer); retryTimer = null; clearTimeout(joinTimer);
+  if (hostConn) { try { hostConn.close(); } catch {} hostConn = null; }
+  if (peer) { try { peer.destroy(); } catch {} peer = null; }
+  isHost = false; engine = null; conns.clear(); everConnected = false; creating = false;
+  setSession(null); S = null; prevIds = new Set(); renderedIds = new Set(); showStatus(false);
+  if (wasJoining) { homeMode = 'code'; codeVal = guestCode; codeState = 'error'; codeMsg = msg; }
+  else { homeMode = 'menu'; codeVal = ''; codeState = 'idle'; codeMsg = ''; if (msg) toast(msg, 'err'); }
+  render();
+}
+
+function onState(m) {
+  const first = !S;
+  clearTimeout(joinTimer);
+  if (!first) {
+    for (const p of m.players) if (!prevIds.has(p.id) && p.id !== token) toast(p.name + ' entrou na sala', 'ok');
+  }
+  if (m.phase === 'final' && (!S || S.phase !== 'final')) burst();
+  if (m.phase === 'reveal' && S && S.phase === 'guessing') {
+    const mine = m.reveal && m.reveal.results.find(r => r.id === token);
+    if (mine && mine.winner) burst(28);
+  }
+  S = m; receivedAt = Date.now(); everConnected = true; retries = 0; creating = false;
+  prevIds = new Set(m.players.map(p => p.id));
+  const me = m.players.find(p => p.id === token);
+  setSession({ code: m.code, name: (me && me.name) || (session && session.name) || '', host: isHost });
+  if (first) { codeState = 'idle'; showSplash(isHost ? 'SALA CRIADA' : 'VOCÊ ENTROU', m.code); }
+  render();
+}
+
+/* ---------- rede: anfitrião ---------- */
+function randCode() {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join('');
+}
+function deliver(pid, msg) {
+  if (pid === token) return onState(JSON.parse(JSON.stringify(msg)));
+  const c = conns.get(pid);
+  if (c && c.open) c.send(msg);
+}
+function createRoom(name) {
+  guestCode = '';
+  const code = randCode();
+  const p = new Peer(PREFIX + code);
+  peer = p;
+  p.on('open', () => {
+    isHost = true;
+    engine = createEngine(QUESTIONS, deliver, pickQueue);
+    engine.create(code, token, name);
+  });
+  p.on('connection', conn => {
+    conn.on('data', m => onRemoteData(conn, m));
+    conn.on('close', () => onRemoteClose(conn));
+    conn.on('error', () => {});
+  });
+  p.on('disconnected', () => { try { p.reconnect(); } catch {} });
+  p.on('error', err => {
+    if (err.type === 'unavailable-id') { try { p.destroy(); } catch {} return createRoom(name); }
+    if (!isHost) {
+      try { p.destroy(); } catch {}
+      peer = null; creating = false; render();
+      toast('Não consegui criar a sala (' + err.type + '). Tente de novo.', 'err');
+    }
+  });
+}
+function onRemoteData(conn, m) {
+  if (!engine || !m || typeof m.type !== 'string') return;
+  if (m.type === 'join') {
+    const t = String(m.token || '');
+    if (!t) return;
+    const old = conns.get(t);
+    conns.set(t, conn);
+    conn._pid = t;
+    const r = engine.join(t, m.name);
+    if (r.error) {
+      conns.delete(t); conn._pid = null;
+      conn.send({ type: 'error', message: r.error, fatal: !!r.fatal });
+      return;
+    }
+    if (old && old !== conn) { old._pid = null; try { old.close(); } catch {} }
+    return;
+  }
+  if (conn._pid) engine.act(m, conn._pid);
+}
+function onRemoteClose(conn) {
+  const t = conn._pid;
+  if (!t || !engine) return;
+  if (conns.get(t) === conn) { conns.delete(t); engine.leave(t); }
+}
+
+/* ---------- rede: convidado ---------- */
+function joinRoom(code, name) {
+  guestCode = code; guestName = name; retries = 0; everConnected = false;
+  setSession({ code, name, host: false });
+  clearTimeout(joinTimer);
+  joinTimer = setTimeout(() => {
+    if (!everConnected && !isHost) resetToHome('Não consegui conectar. Confira o código e tente de novo.');
+  }, 12000);
+  if (peer && !peer.destroyed) return dial();
+  const p = new Peer();
+  peer = p;
+  p.on('open', dial);
+  p.on('disconnected', () => { try { p.reconnect(); } catch {} });
+  p.on('error', err => {
+    if (err.type === 'peer-unavailable') {
+      if (!everConnected && retries === 0) return resetToHome('Sala não encontrada.');
+      return scheduleRetry();
+    }
+    if (!everConnected) toast('Erro de conexão (' + err.type + ').', 'err');
+  });
+}
+function dial() {
+  if (isHost || !peer || peer.destroyed) return;
+  const conn = peer.connect(PREFIX + guestCode, { reliable: true, serialization: 'json' });
+  hostConn = conn;
+  conn.on('open', () => {
+    showStatus(false);
+    conn.send({ type: 'join', code: guestCode, name: guestName, token });
+  });
+  conn.on('data', m => {
+    if (!m) return;
+    if (m.type === 'state') onState(m);
+    else if (m.type === 'error') {
+      if (m.fatal) resetToHome(m.message); else toast(m.message, 'err');
+    }
+  });
+  conn.on('close', () => { if (hostConn === conn) scheduleRetry(); });
+  conn.on('error', () => {});
+}
+function scheduleRetry() {
+  if (isHost || !session || retryTimer) return;
+  showStatus(true, 'Reconectando…');
+  if (++retries > 10) return resetToHome(everConnected ? 'O anfitrião saiu da sala.' : 'Sala não encontrada.');
+  retryTimer = setTimeout(() => { retryTimer = null; dial(); }, 2000);
+}
+
+function send(o) {
+  if (isHost) { if (engine) engine.act(o, token); }
+  else if (hostConn && hostConn.open) hostConn.send(o);
+}
+
+// "8.849" -> 8849 ; "42,195" -> 42.195 ; "1.234,5" -> 1234.5
+function parseNum(str) {
+  let s = String(str).trim().replace(/\s/g, '');
+  if (!s) return NaN;
+  if (s.includes('.') && s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (s.includes(',')) s = s.replace(',', '.');
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return Number(s);
+}
+
+/* ---------- ações da tela inicial ---------- */
+function nameErr() {
+  const n = $('#name');
+  if (n) { n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); n.focus(); }
+  toast('Digite seu apelido primeiro.', 'err');
+}
+function tryCreate() {
+  if (creating) return;
+  const name = nameVal.trim();
+  if (!name) return nameErr();
+  if (typeof Peer === 'undefined') return toast('Não consegui carregar a conexão. Verifique sua internet.', 'err');
+  creating = true;
+  const b = $('#create');
+  if (b) { b.textContent = 'Criando sala…'; b.disabled = true; }
+  createRoom(name);
+}
+function tryJoin() {
+  if (codeState === 'joining' || codeVal.length !== 4) return;
+  const name = nameVal.trim();
+  if (!name) return nameErr();
+  if (typeof Peer === 'undefined') return toast('Não consegui carregar a conexão. Verifique sua internet.', 'err');
+  codeState = 'joining'; codeMsg = '';
+  render();
+  joinRoom(codeVal, name);
+}
+function paintCode() {
+  const cells = document.querySelectorAll('.cell');
+  if (!cells.length) return;
+  const ci = $('#codeinput');
+  const focused = ci && document.activeElement === ci;
+  cells.forEach((c, i) => {
+    c.textContent = codeVal[i] || '';
+    c.classList.toggle('filled', !!codeVal[i]);
+    c.classList.toggle('active', focused && i === Math.min(codeVal.length, 3) && codeState !== 'joining');
+  });
+  const j = $('#join');
+  if (j) j.disabled = codeVal.length < 4 || codeState === 'joining';
+  const msg = $('.otp-msg');
+  if (msg) {
+    msg.className = 'otp-msg ' + codeState;
+    msg.textContent = codeState === 'joining' ? 'Procurando sala…'
+      : codeState === 'error' ? (codeMsg || 'Sala não encontrada.')
+      : 'Digite as 4 letras ou cole o código';
+  }
+  const otp = $('#otp');
+  if (otp) otp.className = 'otp g-' + codeState;
+}
+function copyLink() {
+  const link = location.origin + location.pathname + '?sala=' + S.code;
+  (navigator.clipboard ? navigator.clipboard.writeText(link) : Promise.reject())
+    .then(() => toast('Link de convite copiado!', 'ok'), () => toast(link));
+}
+
+/* ---------- telas ---------- */
+const TILE = ['#c8ff2e', '#4de1ff', '#ff8a4d', '#b58cff', '#ff5fa2', '#ffd23f', '#5ef2a8', '#7aa2ff'];
+function tile(name) {
+  const str = String(name);
+  let h = 0;
+  for (const c of str) h = (h * 31 + c.codePointAt(0)) >>> 0;
+  return `<span class="tile" style="--c:${TILE[h % TILE.length]}">${esc(([...str][0] || '?').toUpperCase())}</span>`;
+}
+function brand(big) {
+  return `<div class="brand ${big ? 'big' : ''}"><span>LIMITE</span><i class="brand-bar"></i></div>`;
+}
+function dots() { return '<span class="dots"><i></i><i></i><i></i></span>'; }
+function catChip(cat) { return cat ? `<span class="chip">${CAT_ICON[cat] || '✨'} ${esc(cat)}</span>` : ''; }
+function unitText(u) { return u ? ` <span>${esc(u)}</span>` : ''; }
+
+function homeView() {
+  const menu = homeMode === 'menu';
+  return `
+  <div class="wrap home">
+    ${brand(true)}
+    <p class="tag">Chute o número. Chegue perto.<br><b>Mas não passe do limite.</b></p>
+    <div class="demo" aria-hidden="true"><i class="d-line"></i><i class="d-dot"></i></div>
+    <div class="steps">
+      <div class="step"><i>1</i><b>Pergunta</b><small>A resposta é sempre um número</small></div>
+      <div class="step"><i>2</i><b>Chute</b><small>Cada um chuta em segredo</small></div>
+      <div class="step"><i>3</i><b>Limite</b><small>Vence o mais perto sem passar</small></div>
+    </div>
+    <div class="panel">
+      <label for="name">Seu apelido</label>
+      <input id="name" maxlength="20" autocomplete="nickname" placeholder="Ex.: Maria" value="${esc(nameVal)}">
+      ${menu ? `
+        <div class="actions">
+          <button class="btn primary big" id="create">Criar sala</button>
+          <button class="btn ghost" id="goCode">Entrar com código</button>
+        </div>`
+      : `
+        <label style="margin-top:22px">Código da sala</label>
+        <div class="otp g-${codeState}" id="otp">
+          <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+          <input id="codeinput" class="otp-in" maxlength="4" inputmode="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Código da sala" value="${esc(codeVal)}">
+        </div>
+        <div class="otp-msg ${codeState}"></div>
+        <button class="btn primary big" id="join" disabled>Entrar na sala</button>
+        <button class="back" id="back">← Voltar</button>`}
+    </div>
+    <p class="foot"><b>${QUESTIONS.length.toLocaleString('pt-BR')}</b> perguntas · até 12 jogadores</p>
+  </div>`;
+}
+
+function phaseLabel() {
+  if (S.phase === 'lobby') return 'Sala de espera';
+  if (S.phase === 'guessing') return `Rodada ${S.round} de ${S.totalRounds}`;
+  if (S.phase === 'reveal') return `Resultado ${S.round} de ${S.totalRounds}`;
+  return 'Fim de jogo';
+}
+
+function rosterView() {
+  const list = [...S.players].sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
+  return list.map(p => {
+    const guessing = S.phase === 'guessing';
+    const guessed = guessing && p.hasGuessed;
+    return `<div class="pl ${p.connected ? '' : 'off'} ${guessed ? 'guessed' : ''} ${renderedIds.has(p.id) ? '' : 'new'}">
+      ${tile(p.name)}
+      <span class="pn">${esc(p.name)}${p.id === token ? ' <small>(você)</small>' : ''}</span>
+      ${p.id === S.hostId ? '<span class="tagm">HOST</span>' : ''}
+      ${guessed ? '<span class="ck">✓</span>' : (guessing && p.connected ? '<span class="th">…</span>' : '')}
+      ${S.phase !== 'lobby' ? `<span class="sc">${p.score}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function shell(main) {
+  return `
+  <div class="wrap room">
+    <header class="bar">
+      ${brand(false)}
+      <span class="phase">${esc(phaseLabel())}</span>
+      <button class="roomchip" id="copy" title="Copiar link de convite"><small>SALA</small><b>${esc(S.code)}</b></button>
+    </header>
+    <section class="roster">${rosterView()}</section>
+    ${main}
+  </div>`;
+}
+
+function lobbyView() {
+  const host = S.hostId === token;
+  const n = S.players.length;
+  const seg = (vals, cur, key, label) => vals.map(v =>
+    `<button class="seg ${v === cur ? 'on' : ''}" data-${key}="${v}">${label(v)}</button>`).join('');
+  const code = `
+    <div class="card">
+      <div class="k">Chame a galera com este código</div>
+      <div class="bigcode">${[...S.code].map((c, i) => `<span style="animation-delay:${i * 80}ms">${esc(c)}</span>`).join('')}</div>
+      <button class="btn ghost" id="copy2">🔗 Copiar link de convite</button>
+      <div class="hint">${n} ${n === 1 ? 'jogador' : 'jogadores'} na sala${n === 1 ? ' — dá para jogar sozinho, mas é melhor com amigos!' : ''}</div>
+    </div>`;
+  const rules = `
+    <div class="card">
+      <div class="k">Como funciona — exemplo</div>
+      <div class="ex">
+        <div class="ex-q">Quantas teclas tem um piano?</div>
+        <div class="ex-a">Resposta certa: <b>88</b></div>
+        <div class="ex-row good"><span>Ana chutou <b>80</b></span><em>✓ ficou a 8</em></div>
+        <div class="ex-row bad"><span>Beto chutou <b>90</b></span><em>✗ passou do limite</em></div>
+        <div class="ex-win">★ Ana leva o ponto — chegou perto sem passar</div>
+      </div>
+      <div class="hint">Se todo mundo passar, vence quem passou menos. Quem tiver mais pontos no fim é o campeão.</div>
+    </div>`;
+  const ctrl = host ? `
+    <div class="card">
+      <div class="k">Rodadas</div>
+      <div class="seg-row">${seg([5, 10, 15, 20, 30], selRounds, 'rounds', v => v)}</div>
+      <div class="k">Tempo para chutar</div>
+      <div class="seg-row">${seg([15, 30, 45, 60], selSecs, 'secs', v => v + 's')}</div>
+      <button class="btn primary big" id="start">Começar jogo</button>
+      <div class="hint">Você é o anfitrião: mantenha esta aba aberta durante o jogo.</div>
+    </div>` : `<div class="wait">Aguardando o anfitrião começar ${dots()}</div>`;
+  return code + ctrl + rules;
+}
+
+function guessingView() {
+  const q = S.question;
+  const submitted = S.myGuess !== null;
+  const pending = S.players.filter(p => p.connected && !p.hasGuessed).length;
+  return `
+    <div class="card">
+      <div class="qtop">${catChip(q.cat)}<span class="qn">${S.round}/${S.totalRounds}</span></div>
+      <div class="clock" id="clock">
+        <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="trk" cx="22" cy="22" r="20"/><circle class="prog" id="ring" cx="22" cy="22" r="20"/></svg>
+        <span id="timer"></span>
+      </div>
+      <h2 class="qtext">${esc(q.text)}</h2>
+      <div class="guessbox">
+        <input id="guess" inputmode="decimal" autocomplete="off" placeholder="?" aria-label="Seu chute" value="${submitted ? esc(String(S.myGuess).replace('.', ',')) : ''}">
+        ${q.unit ? `<span class="u">${esc(q.unit)}</span>` : ''}
+      </div>
+      <button class="btn primary big" id="send">${submitted ? 'Mudar meu chute' : 'Chutar'}</button>
+      ${submitted
+        ? `<div class="saved">✓ Chute registrado: <b>${fmt(S.myGuess)}</b> · dá para mudar até o tempo acabar</div>`
+        : `<div class="rule"><i></i>Mais perto vence <i class="r"></i>Passou, perdeu</div>`}
+      <div class="hint">${pending ? `Esperando ${pending} ${pending === 1 ? 'pessoa' : 'pessoas'} chutar` : 'Todos chutaram!'}</div>
+    </div>`;
+}
+
+// Régua: o LIMITE (resposta real) fica no centro; quem ficou abaixo à esquerda, quem passou à direita.
+function gaugeView(r) {
+  const ans = r.answer;
+  const guessed = r.results.filter(x => x.guess !== null);
+  if (!guessed.length) return '';
+  const u = Math.max(1e-6, Math.abs(ans) * 0.001);
+  const f = d => Math.sign(d) * Math.log10(1 + Math.abs(d) / u);
+  const M = Math.max(...guessed.map(x => Math.abs(f(x.guess - ans))));
+  const items = guessed.map(x => ({ x, p: M === 0 ? 50 : 50 + 38 * f(x.guess - ans) / M })).sort((a, b) => a.p - b.p);
+  const lanes = [];
+  items.forEach(it => {
+    let l = lanes.findIndex(last => it.p - last >= 16);
+    if (l < 0) { l = lanes.length; lanes.push(-999); }
+    lanes[l] = it.p; it.l = l;
+  });
+  const H = 76 + lanes.length * 60;
+  return `
+    <div class="card">
+      <div class="k">Régua do limite</div>
+      <div class="gauge" style="height:${H}px">
+        <div class="zone safe"><span>✓ ABAIXO</span></div>
+        <div class="zone over"><span>PASSOU ✗</span></div>
+        <div class="limit"><b>${fmt(ans)}</b></div>
+        ${items.map((it, i) => `
+          <div class="mk ${it.x.winner ? 'win' : ''} ${it.x.over ? 'over' : 'under'}" style="left:${it.p}%;top:${32 + it.l * 60}px;animation-delay:${i * 90}ms">
+            ${tile(it.x.name)}<em>${esc(it.x.name)}</em>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function verdictView(r) {
+  const me = r.results.find(x => x.id === token);
+  if (!me) return '';
+  const u = r.unit ? ' ' + esc(r.unit) : '';
+  if (me.guess === null) return `<div class="verdict none">Você não chutou nesta rodada<small>Fique de olho no relógio na próxima!</small></div>`;
+  if (me.winner) {
+    const how = me.diff === 0 ? 'Na mosca! 🎯' : (me.over ? `Todos passaram, mas você passou menos (+${fmt(me.diff)})` : `Faltaram só ${fmt(-me.diff)}${u}`);
+    return `<div class="verdict win">★ Você levou a rodada! +1 ponto<small>${how}</small></div>`;
+  }
+  if (me.over) return `<div class="verdict over">✗ Você passou do limite<small>Chutou ${fmt(me.guess)} — ${fmt(me.diff)}${u} acima da resposta</small></div>`;
+  return `<div class="verdict under">✓ Dentro do limite, mas alguém chegou mais perto<small>Chutou ${fmt(me.guess)} — faltaram ${fmt(-me.diff)}${u}</small></div>`;
+}
+
+function revealView() {
+  const r = S.reveal;
+  const host = S.hostId === token;
+  const win = r.results.filter(x => x.winner);
+  const others = win.filter(w => w.id !== token);
+  const wtxt = !win.length ? 'Ninguém chutou nesta rodada'
+    : others.length ? `★ Ponto para <b>${others.map(w => esc(w.name)).join('</b> e <b>')}</b>${win.length > others.length ? ' e você' : ''}`
+    : '';
+  let pos = 0;
+  const list = r.results.map((x, i) => {
+    if (x.guess !== null) pos++;
+    return `<div class="res ${x.winner ? 'win' : ''} ${x.id === token ? 'me' : ''}" style="animation-delay:${i * 70}ms">
+      <span class="pos">${x.guess === null ? '–' : pos}</span>${tile(x.name)}
+      <span class="n">${esc(x.name)}${x.id === token ? ' <small>(você)</small>' : ''}<small class="gg">${x.guess === null ? 'não chutou' : 'chutou <b>' + fmt(x.guess) + '</b>'}</small></span>
+      <span class="cd ${x.guess === null ? 'none' : (x.over ? 'over' : 'under')}">
+        ${x.guess === null ? 'sem chute' : (x.diff === 0 ? 'NA MOSCA' : (x.over ? 'passou +' : 'faltou ') + fmt(Math.abs(x.diff)))}
+      </span>
+      ${x.winner ? '<span class="plus">+1</span>' : ''}
+    </div>`;
+  }).join('');
+  return `
+    <div class="card">
+      ${catChip(S.question.cat)}
+      <div class="qsmall">${esc(S.question.text)}</div>
+      <div class="k">A resposta era</div>
+      <div class="ans">${fmt(r.answer)}${unitText(r.unit)}</div>
+      ${r.fact ? `<div class="fact">${esc(r.fact)}</div>` : ''}
+    </div>
+    ${verdictView(r)}
+    ${wtxt ? `<div class="winline">${wtxt}</div>` : ''}
+    ${r.allOver ? '<div class="notice">Todo mundo passou do limite! Nesse caso, vence quem passou menos.</div>' : ''}
+    ${gaugeView(r)}
+    <div class="card"><div class="k">Quem chegou mais perto</div><div class="list">${list}</div></div>
+    ${host ? `<button class="btn primary big" id="next">${r.isLast ? 'Ver resultado final 🏆' : 'Próxima pergunta →'}</button>`
+           : `<div class="wait">Aguardando o anfitrião ${dots()}</div>`}`;
+}
+
+function finalView() {
+  const host = S.hostId === token;
+  const sorted = [...S.players].sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name));
+  const top = sorted[0] ? sorted[0].score : 0;
+  const champs = sorted.filter(p => p.score === top && top > 0);
+  const iWon = champs.some(c => c.id === token);
+  const pod = (p, cls) => p ? `<div class="pod ${cls}">${tile(p.name)}<span class="nm">${esc(p.name)}</span>
+      <div class="col">${p.score}<small>pt${p.score === 1 ? '' : 's'}</small></div></div>` : '<div class="pod"></div>';
+  const podium = sorted.length >= 2 && top > 0
+    ? `<div class="podium">${pod(sorted[1] && sorted[1].score > 0 ? sorted[1] : null, 'p2')}${pod(sorted[0], 'p1')}${pod(sorted[2] && sorted[2].score > 0 ? sorted[2] : null, 'p3')}</div>` : '';
+  let place = 0, last = null;
+  const rows = sorted.map((p, i) => {
+    if (p.score !== last) { place = i; last = p.score; }
+    const isTop = p.score === top && top > 0;
+    return `<div class="res ${isTop ? 'win' : ''} ${p.id === token ? 'me' : ''}" style="animation-delay:${i * 90}ms">
+      <span class="pos">${place + 1}</span>${tile(p.name)}
+      <span class="n">${esc(p.name)}${p.id === token ? ' <small>(você)</small>' : ''}</span>
+      <span class="cd ${isTop ? 'under' : 'none'}">${p.score} pt${p.score === 1 ? '' : 's'}</span>
+    </div>`;
+  }).join('');
+  return `
+    <div class="card champ">
+      <div class="k">${champs.length > 1 ? '🏆 Campeões' : '🏆 Campeão'}</div>
+      <h2>${champs.length ? champs.map(c => esc(c.name)).join(' & ') : 'Sem vencedor'}</h2>
+      <p>${champs.length ? (iWon ? 'Parabéns, você venceu! ' : '') + top + ' ponto' + (top === 1 ? '' : 's') : 'Ninguém pontuou'}</p>
+      ${podium}
+    </div>
+    <div class="card"><div class="k">Placar final</div><div class="list">${rows}</div></div>
+    ${host ? `<button class="btn primary big" id="again">Jogar de novo (perguntas novas)</button>`
+           : `<div class="wait">Aguardando o anfitrião ${dots()}</div>`}`;
+}
+
+const RING = 2 * Math.PI * 20;
+function tick() {
+  const t = $('#timer'), ring = $('#ring'), clock = $('#clock');
+  if (!t || !S || S.phase !== 'guessing') return;
+  const left = Math.max(0, S.remaining - (Date.now() - receivedAt));
+  const secs = Math.ceil(left / 1000);
+  t.textContent = secs;
+  if (clock) clock.classList.toggle('low', secs <= 5);
+  if (ring) ring.style.strokeDashoffset = RING * (1 - left / (S.seconds * 1000));
+}
+setInterval(tick, 250);
+
+function render() {
+  const app = $('#app');
+  const g = $('#guess');
+  const keep = g && document.activeElement === g ? { v: g.value, s: g.selectionStart } : null;
+  const draft = g ? g.value : null;
+  const nm = $('#name');
+  const nameFocus = nm && document.activeElement === nm ? nm.selectionStart : null;
+  const prevPhase = render.phase;
+
+  if (!S) app.innerHTML = homeView();
+  else {
+    const main = S.phase === 'lobby' ? lobbyView()
+      : S.phase === 'guessing' ? guessingView()
+      : S.phase === 'reveal' ? revealView()
+      : finalView();
+    app.innerHTML = shell(main);
+  }
+  const phaseKey = S ? S.phase + S.round : 'home';
+  if (prevPhase !== phaseKey) { window.scrollTo({ top: 0 }); render.phase = phaseKey; }
+
+  const ng = $('#guess');
+  if (ng && S && S.phase === 'guessing') {
+    if (draft !== null && draft !== ng.value && (S.myGuess === null || keep)) ng.value = draft;
+    if (keep) { ng.focus(); try { ng.setSelectionRange(keep.s, keep.s); } catch {} }
+  }
+  const nn = $('#name');
+  if (nn && nameFocus !== null) { nn.focus(); try { nn.setSelectionRange(nameFocus, nameFocus); } catch {} }
+
+  bind();
+  paintCode();
+  tick();
+  if (!S && homeMode === 'code' && codeState === 'error') { const c = $('#codeinput'); if (c) c.focus(); }
+  renderedIds = new Set(S ? S.players.map(p => p.id) : []);
+}
+
+function bind() {
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+
+  // tela inicial
+  const ni = $('#name');
+  if (ni) {
+    ni.oninput = () => { nameVal = ni.value; };
+    ni.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      if (homeMode === 'code') { if (codeVal.length === 4) tryJoin(); else { const c = $('#codeinput'); if (c) c.focus(); } }
+      else if (nameVal.trim()) tryCreate();
+    };
+  }
+  on('#create', tryCreate);
+  on('#goCode', () => {
+    if (!nameVal.trim()) return nameErr();
+    homeMode = 'code'; codeState = 'idle'; codeMsg = ''; render();
+    const c = $('#codeinput'); if (c) c.focus();
+  });
+  on('#back', () => { homeMode = 'menu'; codeState = 'idle'; codeMsg = ''; codeVal = ''; render(); });
+  on('#join', tryJoin);
+  const ci = $('#codeinput');
+  if (ci) {
+    ci.oninput = () => {
+      ci.value = ci.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+      codeVal = ci.value;
+      if (codeState === 'error') { codeState = 'idle'; codeMsg = ''; }
+      paintCode();
+      if (codeVal.length === 4 && nameVal.trim()) tryJoin();
+      else if (codeVal.length === 4) nameErr();
+    };
+    ci.onkeydown = e => {
+      if (e.key === 'Enter') return tryJoin();
+      // depois de um erro, a primeira tecla começa um código novo
+      if (codeState === 'error' && (e.key === 'Backspace' || e.key === 'Delete' || (e.key.length === 1 && !e.ctrlKey && !e.metaKey))) {
+        ci.value = ''; codeVal = ''; codeState = 'idle'; codeMsg = ''; paintCode();
+      }
+    };
+    ci.onfocus = ci.onblur = paintCode;
+  }
+
+  // sala
+  on('#copy', copyLink);
+  on('#copy2', copyLink);
+  document.querySelectorAll('[data-rounds]').forEach(b => b.onclick = () => { selRounds = Number(b.dataset.rounds); render(); });
+  document.querySelectorAll('[data-secs]').forEach(b => b.onclick = () => { selSecs = Number(b.dataset.secs); render(); });
+  on('#start', () => send({ type: 'start', rounds: selRounds, seconds: selSecs }));
+  on('#send', submitGuess);
+  on('#next', () => send({ type: 'next' }));
+  on('#again', () => send({ type: 'again' }));
+  const gi = $('#guess');
+  if (gi) gi.onkeydown = e => { if (e.key === 'Enter') submitGuess(); };
+}
+function submitGuess() {
+  const v = parseNum($('#guess').value);
+  if (!Number.isFinite(v)) return toast('Digite um número válido.', 'err');
+  send({ type: 'guess', value: v });
+}
+
+/* ---------- início ---------- */
+// Convidado que recarregou a página: volta para a sala automaticamente.
+const canRejoin = session && !session.host && session.code && typeof Peer !== 'undefined' && (!prefill || prefill === session.code);
+if (canRejoin) {
+  homeMode = 'code'; codeVal = session.code; nameVal = session.name || nameVal; codeState = 'joining';
+  render();
+  joinRoom(session.code, session.name);
+} else {
+  render();
+  if (prefill && !nameVal.trim()) { const n = $('#name'); if (n) n.focus(); }
+}
+</script>
+</body>
+</html>
