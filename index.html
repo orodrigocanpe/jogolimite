@@ -333,6 +333,15 @@ function createEngine(QUESTIONS, deliver, pickQueue) {
       st.question = { text: room.question.q, unit: room.question.unit, cat: room.question.c };
     }
     if (room.phase === 'reveal') st.reveal = room.reveal;
+    // Cópia do jogo que todo mundo guarda: se o anfitrião cair, qualquer um consegue reabrir a sala.
+    // Não leva os chutes dos outros (só o seu), para ninguém espiar.
+    st.snap = {
+      code: room.code, hostId: room.hostId, phase: room.phase, round: room.round,
+      totalRounds: room.totalRounds, seconds: room.seconds, remaining: st.remaining,
+      qid: room.question ? room.question.id : null, queueIds: room.queue.map(q => q.id),
+      reveal: room.reveal, myGuess: me ? me.guess : null,
+      players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, score: p.score })),
+    };
     return st;
   }
   function broadcast() {
@@ -353,7 +362,7 @@ function createEngine(QUESTIONS, deliver, pickQueue) {
 
   // Ganha quem chegou mais perto SEM PASSAR. Se todo mundo passou, ganha quem passou menos.
   function endRound() {
-    if (room.phase !== 'guessing') return;
+    if (!room || room.phase !== 'guessing') return;
     clearTimeout(room.timer);
     const ans = room.question.answer;
     const all = [...room.players.values()];
@@ -386,6 +395,8 @@ function createEngine(QUESTIONS, deliver, pickQueue) {
   }
 
   function checkAllGuessed() {
+    if (!room || room.phase !== 'guessing') return;
+    if (room.graceUntil && Date.now() < room.graceUntil) return;   // espera quem está voltando após troca de anfitrião
     const active = [...room.players.values()].filter(p => p.connected);
     if (active.length > 0 && active.every(p => p.guess !== null)) endRound();
   }
@@ -406,12 +417,51 @@ function createEngine(QUESTIONS, deliver, pickQueue) {
       room.players.set(token, { id: token, name: cleanName(name) || 'Anfitrião', score: 0, guess: null, connected: true });
       broadcast();
     },
+    // Reabre a sala a partir da cópia, com este navegador como novo anfitrião.
+    restore(s, myToken, myName) {
+      const now = Date.now();
+      room = {
+        code: s.code, hostId: myToken, players: new Map(), phase: s.phase, round: s.round || 0,
+        totalRounds: s.totalRounds || 10, seconds: s.seconds || 30,
+        queue: (s.queueIds || []).map(id => QUESTIONS[id]).filter(Boolean),
+        question: s.qid != null ? (QUESTIONS[s.qid] || null) : null,
+        reveal: s.reveal || null, deadline: 0, timer: null, graceUntil: now + 8000,
+      };
+      for (const p of s.players || []) {
+        room.players.set(p.id, { id: p.id, name: p.name, score: p.score || 0, guess: null, connected: p.id === myToken });
+      }
+      if (!room.players.has(myToken)) {
+        room.players.set(myToken, { id: myToken, name: uniqueName(cleanName(myName) || 'Anfitrião'), score: 0, guess: null, connected: true });
+      }
+      if ((room.phase === 'guessing' || room.phase === 'reveal') && !room.question) { room.phase = 'lobby'; room.round = 0; room.reveal = null; }
+      if (room.phase === 'guessing') {
+        if (s.myGuess != null) room.players.get(myToken).guess = s.myGuess;
+        const left = Math.max(0, (s.remaining || 0) - (now - (s.at || now)));
+        room.deadline = now + Math.max(left, 15000);   // no mínimo 15 s para todos voltarem e chutarem
+        room.timer = setTimeout(endRound, room.deadline - now + 200);
+        setTimeout(checkAllGuessed, 8100);
+      }
+      broadcast();
+    },
+    dispose() { if (room) clearTimeout(room.timer); room = null; },
     join(token, name) {
       if (!room) return { error: 'Sala não encontrada.', fatal: true };
       let p = room.players.get(token);
       if (!p) {
         const n = cleanName(name);
         if (!n) return { error: 'Digite seu nome.' };
+        // Fechou a aba e voltou com o mesmo apelido? Recupera o lugar (e os pontos) de quem estava desconectado.
+        const back = [...room.players.values()].find(x => !x.connected && x.name.toLowerCase() === n.toLowerCase());
+        if (back) {
+          const entries = [...room.players.entries()].map(([k, v]) => k === back.id ? [token, v] : [k, v]);
+          if (room.hostId === back.id) room.hostId = token;
+          back.id = token;
+          room.players = new Map(entries);
+          p = back;
+        }
+      }
+      if (!p) {
+        const n = cleanName(name);
         if (room.players.size >= MAX_PLAYERS) return { error: 'Sala cheia.', fatal: true };
         p = { id: token, name: uniqueName(n), score: 0, guess: null, connected: true };
         room.players.set(token, p);
@@ -472,7 +522,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const fmt = n => Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 5 });
 const PREFIX = 'limite-v1-';
 
-// Identidade e sala ficam por ABA (sessionStorage): duas abas do mesmo navegador são dois jogadores diferentes.
+// Identidade, sala e cópia do jogo ficam por ABA (sessionStorage): duas abas do mesmo navegador são dois jogadores diferentes.
 // Só o apelido e o histórico de perguntas usadas são lembrados entre abas.
 const ss = { get(k) { try { return sessionStorage.getItem(k); } catch { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch {} }, del(k) { try { sessionStorage.removeItem(k); } catch {} } };
 const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -507,8 +557,6 @@ if (!token) {
 }
 let session = null;
 try { session = JSON.parse(ss.get('ca_session') || 'null'); } catch {}
-// Se o anfitrião recarregar a página, a sala se perde (ela vive no navegador dele).
-if (session && session.host) { session = null; ss.del('ca_session'); }
 
 let S = null;                      // último estado recebido
 let receivedAt = 0;
@@ -517,7 +565,7 @@ let isHost = false;
 let peer = null;
 let hostConn = null;               // convidado -> anfitrião
 const conns = new Map();           // anfitrião: token -> conexão
-let guestCode = '', guestName = '', retries = 0, retryTimer = null, joinTimer = null, everConnected = false;
+let guestCode = '', everConnected = false;
 let creating = false;
 let prevIds = new Set();           // quem já estava na sala (para avisar "fulano entrou")
 let renderedIds = new Set();       // quem já apareceu na tela (para animar só os novos)
@@ -574,10 +622,12 @@ function burst(count = 46) {
 
 function resetToHome(msg) {
   const wasJoining = !everConnected && !isHost && !!guestCode && !!msg;
-  clearTimeout(retryTimer); retryTimer = null; clearTimeout(joinTimer);
-  if (hostConn) { try { hostConn.close(); } catch {} hostConn = null; }
-  if (peer) { try { peer.destroy(); } catch {} peer = null; }
+  recoverGen++; recovering = false; pendingGuess = null;
+  if (engine) { try { engine.dispose(); } catch {} }
+  if (hostConn) { const c = hostConn; hostConn = null; try { c.close(); } catch {} }
+  if (peer) { const p = peer; peer = null; try { p.destroy(); } catch {} }
   isHost = false; engine = null; conns.clear(); everConnected = false; creating = false;
+  lastSnap = null; ss.del('ca_snap');
   setSession(null); S = null; prevIds = new Set(); renderedIds = new Set(); showStatus(false);
   if (wasJoining) { homeMode = 'code'; codeVal = guestCode; codeState = 'error'; codeMsg = msg; }
   else { homeMode = 'menu'; codeVal = ''; codeState = 'idle'; codeMsg = ''; if (msg) toast(msg, 'err'); }
@@ -586,24 +636,51 @@ function resetToHome(msg) {
 
 function onState(m) {
   const first = !S;
-  clearTimeout(joinTimer);
+  if (m.snap) { lastSnap = { ...m.snap, at: Date.now() }; ss.set('ca_snap', JSON.stringify(lastSnap)); }
   if (!first) {
-    for (const p of m.players) if (!prevIds.has(p.id) && p.id !== token) toast(p.name + ' entrou na sala', 'ok');
+    const before = new Map(S.players.map(p => [p.id, p]));
+    for (const p of m.players) {
+      if (p.id === token) continue;
+      const old = before.get(p.id);
+      if (!old) toast(p.name + ' entrou na sala', 'ok');
+      else if (!old.connected && p.connected) toast(p.name + ' voltou para a sala', 'ok');
+    }
+    if (S.hostId !== m.hostId && m.hostId !== token) {
+      const h = m.players.find(p => p.id === m.hostId);
+      if (h) toast(h.name + ' agora é o anfitrião', 'ok');
+    }
   }
   if (m.phase === 'final' && (!S || S.phase !== 'final')) burst();
   if (m.phase === 'reveal' && S && S.phase === 'guessing') {
     const mine = m.reveal && m.reveal.results.find(r => r.id === token);
     if (mine && mine.winner) burst(28);
   }
-  S = m; receivedAt = Date.now(); everConnected = true; retries = 0; creating = false;
+  // Se eu já tinha chutado antes da queda, reenvio o chute automaticamente.
+  if (pendingGuess) {
+    if (m.phase === 'guessing' && m.round === pendingGuess.round && m.myGuess === null && !isHost) {
+      const v = pendingGuess.value; pendingGuess = null;
+      setTimeout(() => send({ type: 'guess', value: v }), 60);
+    } else if (m.phase !== 'guessing' || m.round !== pendingGuess.round || m.myGuess !== null) pendingGuess = null;
+  }
+  S = m; receivedAt = Date.now(); everConnected = true; creating = false;
+  if (!recovering) showStatus(false);
   prevIds = new Set(m.players.map(p => p.id));
   const me = m.players.find(p => p.id === token);
   setSession({ code: m.code, name: (me && me.name) || (session && session.name) || '', host: isHost });
-  if (first) { codeState = 'idle'; showSplash(isHost ? 'SALA CRIADA' : 'VOCÊ ENTROU', m.code); }
+  if (first) { codeState = 'idle'; codeMsg = ''; showSplash(isHost ? (resumed ? 'SALA REABERTA' : 'SALA CRIADA') : (resumed ? 'VOCÊ VOLTOU' : 'VOCÊ ENTROU'), m.code); }
   render();
 }
 
-/* ---------- rede: anfitrião ---------- */
+/* ---------- rede ---------- */
+// Quem cria a sala roda o jogo, mas TODO MUNDO guarda uma cópia (snapshot) atualizada.
+// Se o anfitrião cair, os outros tentam registrar o mesmo código da sala. O servidor do PeerJS só
+// deixa um navegador ter cada código, então quem conseguir vira o novo anfitrião e os demais entram nele.
+// Ninguém perde placar nem rodada, e quem caiu volta para a mesma sala ao reabrir a página.
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let lastSnap = null;
+try { lastSnap = JSON.parse(ss.get('ca_snap') || 'null'); } catch {}
+let recovering = false, recoverGen = 0, pendingGuess = null, resumed = false;
+
 function randCode() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   return Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join('');
@@ -613,33 +690,198 @@ function deliver(pid, msg) {
   const c = conns.get(pid);
   if (c && c.open) c.send(msg);
 }
-function createRoom(name) {
-  guestCode = '';
-  const code = randCode();
-  const p = new Peer(PREFIX + code);
-  peer = p;
-  p.on('open', () => {
-    isHost = true;
-    engine = createEngine(QUESTIONS, deliver, pickQueue);
-    engine.create(code, token, name);
-  });
+
+function wireHostPeer(p) {
   p.on('connection', conn => {
+    conn._seen = Date.now();
     conn.on('data', m => onRemoteData(conn, m));
     conn.on('close', () => onRemoteClose(conn));
     conn.on('error', () => {});
   });
-  p.on('disconnected', () => { try { p.reconnect(); } catch {} });
+  p.on('disconnected', () => { if (!p.destroyed && peer === p) { try { p.reconnect(); } catch {} } });
   p.on('error', err => {
-    if (err.type === 'unavailable-id') { try { p.destroy(); } catch {} return createRoom(name); }
-    if (!isHost) {
-      try { p.destroy(); } catch {}
-      peer = null; creating = false; render();
-      toast('Não consegui criar a sala (' + err.type + '). Tente de novo.', 'err');
-    }
+    // Fiquei offline e outro jogador assumiu a sala: viro convidado e entro nela.
+    if (err.type === 'unavailable-id' && isHost && peer === p) demoteToGuest();
   });
 }
+function demoteToGuest() {
+  if (engine) { try { engine.dispose(); } catch {} }
+  engine = null; isHost = false; conns.clear();
+  const p = peer; peer = null; try { p && p.destroy(); } catch {}
+  pendingGuess = S && S.phase === 'guessing' && S.myGuess !== null ? { round: S.round, value: S.myGuess } : null;
+  recover();
+}
+
+// Tenta registrar o código neste navegador e virar o anfitrião (com a cópia do jogo, se houver).
+function startHost(code, name, snap) {
+  return new Promise(resolve => {
+    let done = false;
+    const p = new Peer(PREFIX + code);
+    const t = setTimeout(() => { try { p.destroy(); } catch {} finish(false); }, 8000);
+    function finish(ok) { if (done) return; done = true; clearTimeout(t); resolve(ok); }
+    p.on('open', () => {
+      if (done) { try { p.destroy(); } catch {} return; }
+      const old = peer;
+      peer = p; isHost = true;
+      if (hostConn) { const c = hostConn; hostConn = null; try { c.close(); } catch {} }
+      if (old && old !== p) { try { old.destroy(); } catch {} }
+      wireHostPeer(p);
+      engine = createEngine(QUESTIONS, deliver, pickQueue);
+      if (snap) engine.restore(snap, token, name); else engine.create(code, token, name);
+      finish(true);
+    });
+    p.on('error', () => { if (!done) { try { p.destroy(); } catch {} finish(false); } });
+  });
+}
+
+function ensureGuestPeer() {
+  return new Promise(resolve => {
+    if (peer && !peer.destroyed && peer.open && !isHost) return resolve(peer);
+    if (peer && !isHost) { try { peer.destroy(); } catch {} }
+    const p = new Peer();
+    peer = p;
+    let done = false;
+    const t = setTimeout(() => fin(null), 8000);
+    function fin(v) { if (done) return; done = true; clearTimeout(t); resolve(v); }
+    p.on('open', () => fin(p));
+    p.on('disconnected', () => { if (!p.destroyed && peer === p) { try { p.reconnect(); } catch {} } });
+    p.on('error', err => {
+      if (err.type === 'peer-unavailable') { if (p._dialFail) p._dialFail(); }
+      else if (!done) fin(null);
+    });
+  });
+}
+
+// Tenta entrar na sala como convidado. Responde true quando a conexão abre.
+async function startGuest(code, name) {
+  const p = await ensureGuestPeer();
+  if (!p || isHost || peer !== p) return false;
+  return new Promise(resolve => {
+    let done = false;
+    const conn = p.connect(PREFIX + code, { reliable: true, serialization: 'json' });
+    const t = setTimeout(() => finish(false), 7000);
+    function finish(ok) {
+      if (done) return; done = true; clearTimeout(t); p._dialFail = null;
+      if (!ok) { try { conn.close(); } catch {} }
+      resolve(ok);
+    }
+    p._dialFail = () => finish(false);
+    conn.on('open', () => {
+      if (done || isHost) { try { conn.close(); } catch {} return; }
+      hostConn = conn; lastHostMsg = Date.now();
+      conn.send({ type: 'join', code, name, token });
+      finish(true);
+    });
+    conn.on('data', m => {
+      if (hostConn !== conn || !m) return;
+      lastHostMsg = Date.now();
+      if (m.type === 'state') onState(m);
+      else if (m.type === 'error') { if (m.fatal) resetToHome(m.message); else toast(m.message, 'err'); }
+    });
+    conn.on('close', () => { if (hostConn === conn) { hostConn = null; onHostLost(); } });
+    conn.on('error', () => {});
+  });
+}
+
+// Batimento cardíaco: o WebRTC às vezes demora muito para avisar que alguém fechou a aba.
+// Todos trocam um 'ping' a cada 1,5 s; sem notícias por 6 s, a conexão é considerada perdida.
+let lastHostMsg = 0;
+const HEARTBEAT_MS = 1500, DEAD_MS = 6000;
+setInterval(() => {
+  const now = Date.now();
+  if (isHost) {
+    for (const c of new Set(conns.values())) {
+      if (now - (c._seen || now) > DEAD_MS) { try { c.close(); } catch {} onRemoteClose(c); continue; }
+      if (c.open) { try { c.send({ type: 'ping' }); } catch {} }
+    }
+  } else if (hostConn) {
+    if (now - lastHostMsg > DEAD_MS) {
+      const c = hostConn; hostConn = null; try { c.close(); } catch {}
+      onHostLost();
+    } else if (hostConn.open) { try { hostConn.send({ type: 'ping' }); } catch {} }
+  }
+}, HEARTBEAT_MS);
+
+function onHostLost() {
+  if (isHost || !session) return;
+  pendingGuess = S && S.phase === 'guessing' && S.myGuess !== null ? { round: S.round, value: S.myGuess } : null;
+  recover(true);
+}
+
+// Ordem para assumir a sala: o anfitrião antigo primeiro (se ele só recarregou a página),
+// depois os jogadores na ordem em que entraram, com alguns segundos entre cada um.
+function claimDelay(snap) {
+  if (snap.hostId === token) return 0;
+  const order = snap.players.map(p => p.id).filter(id => id !== snap.hostId);
+  const rank = Math.max(0, order.indexOf(token));
+  return 2000 + rank * 2500;
+}
+
+// claimFirst: quando o anfitrião caiu de verdade, tentar assumir é instantâneo (o servidor recusa na hora
+// se alguém já tem o código), enquanto chamar um anfitrião que sumiu demora uns 5 s para falhar.
+async function recover(claimFirst = false) {
+  if (recovering || !session) return;
+  recovering = true;
+  const gen = ++recoverGen;
+  const code = session.code;
+  const name = session.name || nameVal.trim() || 'Jogador';
+  const end = Date.now() + 150000;
+  if (S) showStatus(true, 'Conexão com a sala caiu — reconectando. Seu placar está salvo.');
+  let attempt = 0, ok = false;
+  while (Date.now() < end && gen === recoverGen) {
+    const snap = lastSnap && lastSnap.code === code ? lastSnap : null;
+    const tryClaim = async () => {
+      if (!snap) return false;
+      await sleep(attempt === 0 ? claimDelay(snap) : 200 + Math.random() * 800);
+      if (gen !== recoverGen) return false;
+      if (await startHost(code, name, snap)) {
+        if (S && snap.hostId !== token) toast('O anfitrião saiu. Agora você comanda a sala!', 'ok');
+        return true;
+      }
+      return false;
+    };
+    if (claimFirst || (snap && snap.hostId === token)) {
+      if (await tryClaim()) { ok = true; break; }
+      if (gen !== recoverGen) return;
+      if (await startGuest(code, name)) { ok = true; break; }
+    } else {
+      if (await startGuest(code, name)) { ok = true; break; }
+      if (gen !== recoverGen) return;
+      if (!snap && !everConnected) { recovering = false; return resetToHome('Sala não encontrada.'); }
+      if (await tryClaim()) { ok = true; break; }
+    }
+    if (gen !== recoverGen) return;
+    attempt++;
+    if (S) showStatus(true, 'Procurando a sala… o jogo continua assim que alguém reabrir. Placar salvo.');
+    await sleep(1000);
+  }
+  if (gen !== recoverGen) return;
+  recovering = false;
+  if (!ok) return resetToHome('Não foi possível reconectar à sala.');
+  showStatus(false);
+}
+
+async function createRoom(name) {
+  guestCode = ''; lastSnap = null; ss.del('ca_snap');
+  for (let i = 0; i < 5; i++) {
+    const code = randCode();
+    setSession({ code, name, host: true });
+    if (await startHost(code, name, null)) return;
+  }
+  setSession(null); creating = false; render();
+  toast('Não consegui criar a sala. Verifique sua internet e tente de novo.', 'err');
+}
+
+function joinRoom(code, name) {
+  guestCode = code; everConnected = false;
+  if (lastSnap && lastSnap.code !== code) { lastSnap = null; ss.del('ca_snap'); }
+  setSession({ code, name, host: false });
+  recover();
+}
+
 function onRemoteData(conn, m) {
-  if (!engine || !m || typeof m.type !== 'string') return;
+  conn._seen = Date.now();
+  if (!engine || !m || typeof m.type !== 'string' || m.type === 'ping') return;
   if (m.type === 'join') {
     const t = String(m.token || '');
     if (!t) return;
@@ -663,55 +905,10 @@ function onRemoteClose(conn) {
   if (conns.get(t) === conn) { conns.delete(t); engine.leave(t); }
 }
 
-/* ---------- rede: convidado ---------- */
-function joinRoom(code, name) {
-  guestCode = code; guestName = name; retries = 0; everConnected = false;
-  setSession({ code, name, host: false });
-  clearTimeout(joinTimer);
-  joinTimer = setTimeout(() => {
-    if (!everConnected && !isHost) resetToHome('Não consegui conectar. Confira o código e tente de novo.');
-  }, 12000);
-  if (peer && !peer.destroyed) return dial();
-  const p = new Peer();
-  peer = p;
-  p.on('open', dial);
-  p.on('disconnected', () => { try { p.reconnect(); } catch {} });
-  p.on('error', err => {
-    if (err.type === 'peer-unavailable') {
-      if (!everConnected && retries === 0) return resetToHome('Sala não encontrada.');
-      return scheduleRetry();
-    }
-    if (!everConnected) toast('Erro de conexão (' + err.type + ').', 'err');
-  });
-}
-function dial() {
-  if (isHost || !peer || peer.destroyed) return;
-  const conn = peer.connect(PREFIX + guestCode, { reliable: true, serialization: 'json' });
-  hostConn = conn;
-  conn.on('open', () => {
-    showStatus(false);
-    conn.send({ type: 'join', code: guestCode, name: guestName, token });
-  });
-  conn.on('data', m => {
-    if (!m) return;
-    if (m.type === 'state') onState(m);
-    else if (m.type === 'error') {
-      if (m.fatal) resetToHome(m.message); else toast(m.message, 'err');
-    }
-  });
-  conn.on('close', () => { if (hostConn === conn) scheduleRetry(); });
-  conn.on('error', () => {});
-}
-function scheduleRetry() {
-  if (isHost || !session || retryTimer) return;
-  showStatus(true, 'Reconectando…');
-  if (++retries > 10) return resetToHome(everConnected ? 'O anfitrião saiu da sala.' : 'Sala não encontrada.');
-  retryTimer = setTimeout(() => { retryTimer = null; dial(); }, 2000);
-}
-
 function send(o) {
   if (isHost) { if (engine) engine.act(o, token); }
   else if (hostConn && hostConn.open) hostConn.send(o);
+  else toast('Reconectando à sala… tente de novo em instantes.', 'err');
 }
 
 // "8.849" -> 8849 ; "42,195" -> 42.195 ; "1.234,5" -> 1234.5
@@ -764,7 +961,7 @@ function paintCode() {
   const msg = $('.otp-msg');
   if (msg) {
     msg.className = 'otp-msg ' + codeState;
-    msg.textContent = codeState === 'joining' ? 'Procurando sala…'
+    msg.textContent = codeState === 'joining' ? (codeMsg || 'Procurando sala…')
       : codeState === 'error' ? (codeMsg || 'Sala não encontrada.')
       : 'Digite as 4 letras ou cole o código';
   }
@@ -858,6 +1055,7 @@ function shell(main) {
     </header>
     <section class="roster">${rosterView()}</section>
     ${main}
+    <button class="back" id="leave">Sair da sala</button>
   </div>`;
 }
 
@@ -892,7 +1090,7 @@ function lobbyView() {
       <div class="k">Tempo para chutar</div>
       <div class="seg-row">${seg([15, 30, 45, 60], selSecs, 'secs', v => v + 's')}</div>
       <button class="btn primary big" id="start">Começar jogo</button>
-      <div class="hint">Você é o anfitrião: mantenha esta aba aberta durante o jogo.</div>
+      <div class="hint">Você é o anfitrião. Se você cair, outro jogador assume a sala sozinho e ninguém perde o placar.</div>
     </div>` : `<div class="wait">Aguardando o anfitrião começar ${dots()}</div>`;
   return code + ctrl + rules;
 }
@@ -1131,6 +1329,11 @@ function bind() {
   on('#send', submitGuess);
   on('#next', () => send({ type: 'next' }));
   on('#again', () => send({ type: 'again' }));
+  on('#leave', () => {
+    const msg = isHost && S && S.players.filter(p => p.connected).length > 1
+      ? 'Sair da sala? Outro jogador vai assumir como anfitrião.' : 'Sair da sala?';
+    if (confirm(msg)) resetToHome();
+  });
   const gi = $('#guess');
   if (gi) gi.onkeydown = e => { if (e.key === 'Enter') submitGuess(); };
 }
@@ -1141,13 +1344,20 @@ function submitGuess() {
 }
 
 /* ---------- início ---------- */
-// Convidado que recarregou a página: volta para a sala automaticamente.
-const canRejoin = session && !session.host && session.code && typeof Peer !== 'undefined' && (!prefill || prefill === session.code);
-if (canRejoin) {
-  homeMode = 'code'; codeVal = session.code; nameVal = session.name || nameVal; codeState = 'joining';
+// Recarregou a página (anfitrião ou convidado)? Volta direto para a sala, com placar e rodada.
+const canResume = session && session.code && typeof Peer !== 'undefined' && (!prefill || prefill === session.code);
+if (canResume) {
+  resumed = true;
+  homeMode = 'code'; codeVal = session.code; nameVal = session.name || nameVal;
+  codeState = 'joining'; codeMsg = 'Voltando para a sala…';
+  guestCode = session.code;
+  everConnected = !!(lastSnap && lastSnap.code === session.code);
+  if (everConnected && lastSnap.phase === 'guessing' && lastSnap.myGuess != null) pendingGuess = { round: lastSnap.round, value: lastSnap.myGuess };
   render();
-  joinRoom(session.code, session.name);
+  recover();
 } else {
+  if (session) setSession(null);
+  if (lastSnap) { lastSnap = null; ss.del('ca_snap'); }
   render();
   if (prefill && !nameVal.trim()) { const n = $('#name'); if (n) n.focus(); }
 }
